@@ -1,0 +1,11 @@
+node_modules
+dist
+server
+.git
+.cache
+.env
+.env.local
+.env.production
+packages/infra
+docs
+*.md
