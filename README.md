@@ -1,65 +1,51 @@
-# Qwik City App ⚡️
+# 情報集約アプリ
 
-- [Qwik Docs](https://qwik.dev/)
-- [Discord](https://qwik.dev/chat)
-- [Qwik GitHub](https://github.com/QwikDev/qwik)
-- [@QwikDev](https://twitter.com/QwikDev)
-- [Vite](https://vitejs.dev/)
+Qwikをフレームワークとして採用。
+インフラはGCP・Terraformで構築。
 
----
+## 問題意識
 
-## Project Structure
+- 様々なアプリ・紙・WEBサイトから情報が来る
+    - 提出期限やイベント日時など、正確に把握しておくべき情報を抑えたい
+    - 後で必要になる情報を、必要になった時にすぐに見れるようにしたい
 
-This project is using Qwik with [QwikCity](https://qwik.dev/qwikcity/overview/). QwikCity is just an extra set of tools on top of Qwik to make it easier to build a full site, including directory-based routing, layouts, and more.
+## 流れ
 
-Inside your project, you'll see the following directory structure:
+1. ユーザーは、スクリーンショット・PDF・文字を入力する
+2. アプリは、画像からテキストを抽出、またはテキストをそのまま受け取る
+3. アプリは、抽出したテキストを解析し、重要な情報を特定する
+- カテゴリ分け・重要情報の抽出を行ったうえで、元画像・元テキストを保存する
+4. ユーザーは、保存された情報をカテゴリ別に閲覧できる
+- 今日が期限の提出物を確認
+- 来週のイベントを確認
+- A小学校からの連絡を確認
 
-```
-├── public/
-│   └── ...
-└── src/
-    ├── components/
-    │   └── ...
-    └── routes/
-        └── ...
-```
+## 技術スタック
 
-- `src/routes`: Provides the directory-based routing, which can include a hierarchy of `layout.tsx` layout files, and an `index.tsx` file as the page. Additionally, `index.ts` files are endpoints. Please see the [routing docs](https://qwik.dev/qwikcity/routing/overview/) for more info.
+| レイヤー | 技術 | 備考 |
+|---|---|---|
+| フロントエンド | Qwik + Qwik City | SSR対応、ルーティング込み |
+| ビルド | Vite | 開発サーバー兼バンドラー |
+| OCR | GCP Cloud Vision API | 日本語対応、手書き文字にも対応 |
+| データベース | Cloud Firestore | ドキュメント型NoSQL。スキーマレスでMVPに適する |
+| ファイルストレージ | Cloud Storage | 元画像の保存先 |
+| インフラ管理 | Terraform | GCPリソースをコードで管理 |
+| ホスティング | Cloud Run | Qwik SSRのデプロイ先 |
 
-- `src/components`: Recommended directory for components.
+### データ保存先の選定理由
 
-- `public`: Any static assets, like images, can be placed in the public directory. Please see the [Vite public directory](https://vitejs.dev/guide/assets.html#the-public-directory) for more info.
+- **Firestore** を採用する理由:
+  - スキーマレスのため、MVPでデータ構造を試行錯誤しやすい
+  - GCPネイティブでTerraformとの親和性が高い
+  - 単一ユーザー前提のため、Firestoreの無料枠内で十分運用可能
+  - Cloud Vision APIの結果をJSONのまま格納できる
+- **Cloud Storage** を画像保存に使う理由:
+  - Firestoreにバイナリを格納するのは非効率
+  - 署名付きURLで画像の表示が容易
 
-## Add Integrations and deployment
+## 想定ユーザー
 
-Use the `pnpm qwik add` command to add additional integrations. Some examples of integrations includes: Cloudflare, Netlify or Express Server, and the [Static Site Generator (SSG)](https://qwik.dev/qwikcity/guides/static-site-generation/).
-
-```shell
-pnpm qwik add # or `pnpm qwik add`
-```
-
-## Development
-
-Development mode uses [Vite's development server](https://vitejs.dev/). The `dev` command will server-side render (SSR) the output during development.
-
-```shell
-npm start # or `pnpm start`
-```
-
-> Note: during dev mode, Vite may request a significant number of `.js` files. This does not represent a Qwik production build.
-
-## Preview
-
-The preview command will create a production build of the client modules, a production build of `src/entry.preview.tsx`, and run a local server. The preview server is only for convenience to preview a production build locally and should not be used as a production server.
-
-```shell
-pnpm preview # or `pnpm preview`
-```
-
-## Production
-
-The production build will generate client and server modules by running both client and server build commands. The build command will use Typescript to run a type check on the source code.
-
-```shell
-pnpm build # or `pnpm build`
-```
+- **保護者**（小学校の子供を持つ親）
+- 学校からのプリント・連絡帳・行事予定などを一元管理したい
+- PCのブラウザからの利用がメイン
+- 単一ユーザーで利用（MVP段階では認証なし）
