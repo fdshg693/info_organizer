@@ -2,12 +2,12 @@ import { component$ } from "@builder.io/qwik";
 import { routeLoader$, type DocumentHead, Link } from "@builder.io/qwik-city";
 import { listDocuments, getCategories } from "~/lib/firestore";
 import { getSignedUrl } from "~/lib/storage";
+import styles from "./index.module.css";
 
 export const useDocuments = routeLoader$(async (requestEvent) => {
   const category = requestEvent.url.searchParams.get("category") ?? undefined;
   const docs = await listDocuments(category);
 
-  // 各ドキュメントの署名付き URL を取得
   const docsWithUrls = await Promise.all(
     docs.map(async (doc) => ({
       ...doc,
@@ -26,61 +26,108 @@ export const useCategories = routeLoader$(async () => {
   return getCategories();
 });
 
+/** 相対日時を表示する */
+function formatRelativeDate(isoString: string): string {
+  const date = new Date(isoString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) return "今日";
+  if (diffDays === 1) return "昨日";
+  if (diffDays < 7) return `${diffDays}日前`;
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)}週間前`;
+  return date.toLocaleDateString("ja-JP");
+}
+
 export default component$(() => {
   const documents = useDocuments();
   const categories = useCategories();
 
+  const currentCategory =
+    typeof window !== "undefined"
+      ? new URL(window.location.href).searchParams.get("category")
+      : null;
+
   return (
-    <div>
-      <header>
-        <h1>情報集約アプリ</h1>
-        <Link href="/new">新規登録</Link>
-      </header>
-
-      <nav>
-        <label for="category-filter">カテゴリ:</label>
-        <select
-          id="category-filter"
-          onChange$={(_, el) => {
-            const cat = el.value;
-            const url = cat ? `/?category=${encodeURIComponent(cat)}` : "/";
-            window.location.href = url;
-          }}
-        >
-          <option value="">すべて</option>
+    <div class={styles.page}>
+      {/* Category filter chips */}
+      {categories.value.length > 0 && (
+        <nav class={styles.filterSection} aria-label="カテゴリフィルタ">
+          <span class={styles.filterLabel}>カテゴリ:</span>
+          <Link
+            href="/"
+            class={[
+              styles.chip,
+              !currentCategory ? styles.chipActive : "",
+            ].join(" ")}
+          >
+            すべて
+          </Link>
           {categories.value.map((cat) => (
-            <option key={cat} value={cat}>
+            <Link
+              key={cat}
+              href={`/?category=${encodeURIComponent(cat)}`}
+              class={[
+                styles.chip,
+                currentCategory === cat ? styles.chipActive : "",
+              ].join(" ")}
+            >
               {cat}
-            </option>
+            </Link>
           ))}
-        </select>
-      </nav>
+        </nav>
+      )}
 
+      {/* Document list or empty state */}
       {documents.value.length === 0 ? (
-        <p>登録されたドキュメントはありません。</p>
+        <div class={styles.emptyState}>
+          <div class={styles.emptyIcon} aria-hidden="true">
+            📄
+          </div>
+          <h2 class={styles.emptyTitle}>ドキュメントがありません</h2>
+          <p class={styles.emptyDescription}>
+            画像をアップロードしてテキストを抽出しましょう
+          </p>
+          <Link href="/new" class={styles.emptyLink}>
+            + 新規登録
+          </Link>
+        </div>
       ) : (
-        <ul>
+        <ul class={styles.documentList}>
           {documents.value.map((doc) => (
-            <li key={doc.id}>
-              <Link href={`/documents/${doc.id}`}>
-                {doc.signedImageUrl && (
+            <li key={doc.id} class={styles.documentCard}>
+              <Link href={`/documents/${doc.id}`} class={styles.cardLink}>
+                {doc.signedImageUrl ? (
                   <img
                     src={doc.signedImageUrl}
-                    alt="サムネイル"
+                    alt=""
+                    class={styles.thumbnail}
                     width={80}
                     height={80}
                   />
+                ) : (
+                  <div class={styles.thumbnailPlaceholder}>No Image</div>
                 )}
-                <div>
-                  <span>{doc.category || "未分類"}</span>
-                  <p>
+                <div class={styles.cardContent}>
+                  <div class={styles.cardHeader}>
+                    <span
+                      class={[
+                        styles.categoryBadge,
+                        !doc.category ? styles.uncategorized : "",
+                      ].join(" ")}
+                    >
+                      {doc.category || "未分類"}
+                    </span>
+                    <time class={styles.cardDate}>
+                      {formatRelativeDate(doc.createdAt)}
+                    </time>
+                  </div>
+                  <p class={styles.cardText}>
                     {doc.extractedText.length > 100
                       ? doc.extractedText.slice(0, 100) + "…"
                       : doc.extractedText}
                   </p>
-                  <time>
-                    {new Date(doc.createdAt).toLocaleDateString("ja-JP")}
-                  </time>
                 </div>
               </Link>
             </li>

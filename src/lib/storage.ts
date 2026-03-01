@@ -4,7 +4,8 @@ let storage: Storage | null = null;
 
 function getStorage(): Storage {
   if (!storage) {
-    storage = new Storage();
+    const projectId = process.env.GCP_PROJECT_ID;
+    storage = projectId ? new Storage({ projectId }) : new Storage();
   }
   return storage;
 }

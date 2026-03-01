@@ -9,6 +9,9 @@ import {
   type DocumentHead,
 } from "@builder.io/qwik-city";
 import { getDocument, updateDocument, getCategories } from "~/lib/firestore";
+import { Button } from "~/components/ui/button";
+import { CategorySuggest } from "~/components/ui/category-suggest";
+import styles from "./index.module.css";
 
 export const useDocument = routeLoader$(async (requestEvent) => {
   const id = requestEvent.params.id;
@@ -65,60 +68,67 @@ export default component$(() => {
   });
 
   return (
-    <div>
-      <header>
-        <Link href={`/documents/${loc.params.id}`}>← 詳細に戻る</Link>
-        <h1>ドキュメント編集</h1>
-      </header>
+    <div class={styles.page}>
+      <h1 class={styles.pageTitle}>ドキュメント編集</h1>
 
-      <Form action={updateAction}>
-        <div>
-          <label for="extractedText">抽出テキスト</label>
-          <textarea
-            id="extractedText"
-            name="extractedText"
-            rows={10}
-            value={doc.value.extractedText}
-          />
-        </div>
+      <div class={styles.formCard}>
+        <Form action={updateAction}>
+          <div class={styles.formGroup}>
+            <label for="extractedText" class={styles.label}>
+              抽出テキスト
+            </label>
+            <textarea
+              id="extractedText"
+              name="extractedText"
+              rows={10}
+              class={styles.textarea}
+              value={doc.value.extractedText}
+            />
+          </div>
 
-        <div>
-          <label for="category">カテゴリ</label>
-          <input
-            id="category"
-            type="text"
-            name="category"
-            value={doc.value.category}
-            placeholder="例: 学校、習い事、その他"
-            {...{ list: "category-suggestions" }}
-          />
-          <datalist id="category-suggestions">
-            {categories.value.map((cat) => (
-              <option key={cat} value={cat} />
-            ))}
-          </datalist>
-        </div>
+          <div class={styles.formGroup}>
+            <label for="category" class={styles.label}>
+              カテゴリ
+            </label>
+            <CategorySuggest
+              categories={categories.value}
+              value={doc.value.category}
+            />
+          </div>
 
-        <div>
-          <label for="memo">メモ</label>
-          <textarea
-            id="memo"
-            name="memo"
-            rows={3}
-            value={doc.value.memo}
-            placeholder="補足情報"
-          />
-        </div>
+          <div class={styles.formGroup}>
+            <label for="memo" class={styles.label}>
+              メモ
+            </label>
+            <textarea
+              id="memo"
+              name="memo"
+              rows={3}
+              class={styles.textarea}
+              value={doc.value.memo}
+              placeholder="補足情報"
+            />
+          </div>
 
-        <button type="submit" disabled={updateAction.isRunning}>
-          {updateAction.isRunning ? "保存中…" : "保存"}
-        </button>
-      </Form>
+          <div class={styles.formActions}>
+            <Link href={`/documents/${loc.params.id}`}>
+              <Button variant="secondary" type="button">
+                キャンセル
+              </Button>
+            </Link>
+            <Button type="submit" disabled={updateAction.isRunning}>
+              {updateAction.isRunning ? "保存中…" : "保存"}
+            </Button>
+          </div>
+        </Form>
+      </div>
 
       {updateAction.value &&
         "error" in updateAction.value &&
         updateAction.value.error && (
-          <p role="alert">{updateAction.value.error}</p>
+          <p class={styles.errorMessage} role="alert">
+            {updateAction.value.error}
+          </p>
         )}
     </div>
   );

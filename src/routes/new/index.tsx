@@ -9,6 +9,10 @@ import {
 import { imageUploadSchema } from "~/lib/validation";
 import { uploadAndOcr, saveDocument } from "~/lib/server-functions";
 import { getCategories } from "~/lib/firestore";
+import { Button } from "~/components/ui/button";
+import { LoadingSpinner } from "~/components/ui/loading-spinner";
+import { CategorySuggest } from "~/components/ui/category-suggest";
+import styles from "./index.module.css";
 
 /** サーバーサイドで OCR を実行する */
 const performOcr = server$(async function (formData: FormData) {
@@ -165,48 +169,83 @@ export default component$(() => {
   const hasOcrResult = ocrState.value.documentId !== "";
 
   return (
-    <div>
-      <header>
-        <h1>新規登録</h1>
-      </header>
+    <div class={styles.page}>
+      <h1 class={styles.pageTitle}>新規登録</h1>
 
       {/* Step 1: 画像アップロード + OCR */}
-      <section>
-        <h2>1. 画像を選択してテキストを抽出</h2>
+      <section class={styles.step}>
+        <h2 class={styles.stepTitle}>
+          <span
+            class={[
+              styles.stepNumber,
+              hasOcrResult ? styles.stepCompleted : "",
+            ].join(" ")}
+          >
+            1
+          </span>
+          画像を選択してテキストを抽出
+        </h2>
 
-        <input
-          type="file"
-          name="file"
-          accept="image/jpeg,image/png"
-          onChange$={handleFileSelect}
-        />
+        <div class={styles.uploadArea}>
+          <label class={styles.uploadLabel}>
+            <span class={styles.uploadIcon} aria-hidden="true">
+              📷
+            </span>
+            <span>クリックして画像を選択</span>
+            <span class={styles.uploadHint}>JPEG / PNG（最大 10MB）</span>
+            <input
+              type="file"
+              name="file"
+              accept="image/jpeg,image/png"
+              class={styles.fileInput}
+              onChange$={handleFileSelect}
+            />
+          </label>
+        </div>
 
         {previewUrl.value && (
-          <div>
+          <div class={styles.previewContainer}>
             <img
               src={previewUrl.value}
               alt="プレビュー"
-              width={300}
-              height={225}
+              class={styles.previewImage}
+              width={600}
+              height={400}
             />
           </div>
         )}
 
-        <button
-          type="button"
-          onClick$={handleOcr}
-          disabled={ocrState.value.loading}
-        >
-          {ocrState.value.loading ? "抽出中…" : "テキストを抽出"}
-        </button>
+        {ocrState.value.loading ? (
+          <div class={styles.loadingWrapper}>
+            <LoadingSpinner size="lg" label="テキストを抽出中…" />
+          </div>
+        ) : (
+          previewUrl.value && (
+            <Button
+              variant="primary"
+              onClick$={handleOcr}
+              disabled={ocrState.value.loading}
+              class={styles.ocrButton}
+            >
+              テキストを抽出
+            </Button>
+          )
+        )}
 
-        {ocrState.value.error && <p role="alert">{ocrState.value.error}</p>}
+        {ocrState.value.error && (
+          <p class={styles.errorMessage} role="alert">
+            {ocrState.value.error}
+          </p>
+        )}
       </section>
 
       {/* Step 2: 抽出結果の確認・編集・保存 */}
       {hasOcrResult && (
-        <section>
-          <h2>2. 内容を確認して保存</h2>
+        <section class={styles.step}>
+          <h2 class={styles.stepTitle}>
+            <span class={styles.stepNumber}>2</span>
+            内容を確認して保存
+          </h2>
 
           <Form action={saveAction}>
             <input
@@ -225,12 +264,15 @@ export default component$(() => {
               value={ocrState.value.ocrRawResult}
             />
 
-            <div>
-              <label for="extractedText">抽出テキスト</label>
+            <div class={styles.formGroup}>
+              <label for="extractedText" class={styles.label}>
+                抽出テキスト
+              </label>
               <textarea
                 id="extractedText"
                 name="extractedText"
                 rows={10}
+                class={styles.textarea}
                 value={ocrState.value.extractedText}
                 onInput$={(_, el) => {
                   ocrState.value = {
@@ -241,36 +283,39 @@ export default component$(() => {
               />
             </div>
 
-            <div>
-              <label for="category">カテゴリ</label>
-              <input
-                id="category"
-                type="text"
-                name="category"
-                placeholder="例: 学校、習い事、その他"
-                {...{ list: "category-suggestions" }}
+            <div class={styles.formGroup}>
+              <label for="category" class={styles.label}>
+                カテゴリ
+              </label>
+              <CategorySuggest categories={categories.value} />
+            </div>
+
+            <div class={styles.formGroup}>
+              <label for="memo" class={styles.label}>
+                メモ
+              </label>
+              <textarea
+                id="memo"
+                name="memo"
+                rows={3}
+                class={styles.textarea}
+                placeholder="補足情報"
               />
-              <datalist id="category-suggestions">
-                {categories.value.map((cat) => (
-                  <option key={cat} value={cat} />
-                ))}
-              </datalist>
             </div>
 
-            <div>
-              <label for="memo">メモ</label>
-              <textarea id="memo" name="memo" rows={3} placeholder="補足情報" />
+            <div class={styles.formActions}>
+              <Button type="submit" disabled={saveAction.isRunning}>
+                {saveAction.isRunning ? "保存中…" : "保存"}
+              </Button>
             </div>
-
-            <button type="submit" disabled={saveAction.isRunning}>
-              {saveAction.isRunning ? "保存中…" : "保存"}
-            </button>
           </Form>
 
           {saveAction.value &&
             "error" in saveAction.value &&
             saveAction.value.error && (
-              <p role="alert">{saveAction.value.error}</p>
+              <p class={styles.errorMessage} role="alert">
+                {saveAction.value.error}
+              </p>
             )}
         </section>
       )}

@@ -5,7 +5,9 @@
       "Bash(find:*)",
       "Bash(pnpm build.types)",
       "Bash(pnpm lint)",
-      "Bash(pnpm fmt)"
+      "Bash(pnpm fmt)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(gcloud config get-value project)"
     ]
   }
 }

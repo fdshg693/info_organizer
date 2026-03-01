@@ -44,6 +44,11 @@ resource "google_cloud_run_v2_service" "app" {
     }
   }
 
+  # deploy.ps1 がユニークタグでデプロイするため、terraform apply で上書きしない
+  lifecycle {
+    ignore_changes = [template[0].containers[0].image]
+  }
+
   depends_on = [google_project_service.apis]
 }
 

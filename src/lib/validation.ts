@@ -15,14 +15,23 @@ const MIME_TO_EXT: Record<string, string> = {
 /** 画像アップロードのバリデーションスキーマ */
 export const imageUploadSchema = z.object({
   file: z
-    .instanceof(File)
-    .refine((f) => f.size > 0, "ファイルが空です")
+    .any()
     .refine(
-      (f) => f.size <= MAX_FILE_SIZE,
+      (f): f is File =>
+        f != null &&
+        typeof f === "object" &&
+        typeof f.size === "number" &&
+        typeof f.type === "string" &&
+        typeof f.arrayBuffer === "function",
+      "有効なファイルではありません",
+    )
+    .refine((f: File) => f.size > 0, "ファイルが空です")
+    .refine(
+      (f: File) => f.size <= MAX_FILE_SIZE,
       `ファイルサイズは${MAX_FILE_SIZE / 1024 / 1024}MB以下にしてください`,
     )
     .refine(
-      (f) => (ALLOWED_MIME_TYPES as readonly string[]).includes(f.type),
+      (f: File) => (ALLOWED_MIME_TYPES as readonly string[]).includes(f.type),
       "対応形式はJPEGまたはPNGのみです",
     ),
 });

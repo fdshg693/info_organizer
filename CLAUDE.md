@@ -39,7 +39,7 @@ Info Organizer (情報集約アプリ) — a screenshot/PDF/text extraction and 
 - **Signed URLs**: Cloud Storage images served via time-limited signed URLs (1-hour expiration).
 - **Validation**: `zod` (v4) for request body schema validation.
 - **Path alias**: `~/` maps to `src/` in imports.
-- **CSS Modules**: Built-in to Qwik; Tailwind CSS optional for rapid development.
+- **CSS Modules**: Built-in to Qwik. All component/route styles use `.module.css` files with CSS custom properties defined in `src/global.css`.
 
 ### Entry Points
 
@@ -56,12 +56,35 @@ Info Organizer (情報集約アプリ) — a screenshot/PDF/text extraction and 
 - **`validation.ts`** — Zod schemas for image upload (JPEG/PNG, max 10MB), document save, and document update.
 - **`server-functions.ts`** — Orchestration layer. `uploadAndOcr()` combines Storage upload + Vision OCR in one flow (generates UUID for documentId). `saveDocument()` and `deleteDocumentWithImage()` for Firestore + Storage coordination.
 
+### UI Layer (`src/components/ui/`)
+
+Reusable UI components with CSS Modules:
+
+- **`button.tsx`** — Button component with `primary` / `secondary` / `danger` variants. Supports disabled state, type prop, and Qwik's `Slot` for children.
+- **`loading-spinner.tsx`** — Animated CSS spinner with `sm` / `md` / `lg` sizes and optional label. Uses `role="status"` for accessibility.
+- **`confirm-dialog.tsx`** — Modal dialog using native `<dialog>` element with `showModal()`. Supports `danger` / `primary` variants. Controlled via `open` prop with `onConfirm$` / `onCancel$` callbacks.
+- **`category-suggest.tsx`** — Combobox-style input with dropdown suggestion list. Filters existing categories by user input. Supports keyboard navigation (ArrowUp/Down, Enter, Escape). Uses ARIA attributes (`role="combobox"`, `aria-expanded`, `role="listbox"`).
+
+### Layout (`src/routes/layout.tsx`)
+
+Common app layout wrapping all routes via Qwik City's `Slot`:
+- Sticky header with app name (link to home) and contextual navigation (「+ 新規登録」on home, 「← 一覧に戻る」on other pages)
+- Centered `<main>` with `max-width: 48rem`
+- CSS Module: `layout.module.css`
+
+### Styling Strategy
+
+- **`src/global.css`** — CSS reset, custom properties (colors, spacing, typography, borders, shadows), focus ring styles
+- **CSS Modules** — Each route and component has co-located `.module.css` files
+- **CSS Custom Properties** — All design tokens defined as `--color-*`, `--space-*`, `--font-size-*`, `--radius-*`, `--shadow-*` variables
+- **No external CSS framework** — Pure CSS with custom properties for consistency
+
 ### Route Structure (implemented)
 
-- `/` — Document list with category filter, signed image URLs, links to detail/new
-- `/new` — Two-step flow: (1) image upload + OCR via `server$`, (2) edit text + save via `routeAction$`
-- `/documents/[id]` — Detail view with image, text, metadata. Delete action removes both Firestore doc and Storage image.
-- `/documents/[id]/edit` — Edit form for text, category, memo with `routeAction$` update
+- `/` — Document list with category chip filters (URL query param `?category=`), card layout with thumbnails, relative date display, empty state with CTA
+- `/new` — Two-step card flow: (1) drag-area image upload + OCR with loading spinner via `server$`, (2) edit text + category suggest + save via `routeAction$`
+- `/documents/[id]` — Detail view with image, structured card layout, confirm dialog for delete. Uses `ConfirmDialog` component instead of `window.confirm()`
+- `/documents/[id]/edit` — Styled edit form with `CategorySuggest` component, cancel/save buttons
 
 ### Firestore Data Model
 

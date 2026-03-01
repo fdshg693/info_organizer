@@ -1,4 +1,4 @@
-import { component$ } from "@builder.io/qwik";
+import { component$, useSignal } from "@builder.io/qwik";
 import {
   routeLoader$,
   routeAction$,
@@ -9,6 +9,9 @@ import {
 } from "@builder.io/qwik-city";
 import { getDocument, deleteDocument } from "~/lib/firestore";
 import { getSignedUrl, deleteImage } from "~/lib/storage";
+import { Button } from "~/components/ui/button";
+import { ConfirmDialog } from "~/components/ui/confirm-dialog";
+import styles from "./index.module.css";
 
 export const useDocument = routeLoader$(async (requestEvent) => {
   const id = requestEvent.params.id;
@@ -55,66 +58,112 @@ export default component$(() => {
   const deleteAction = useDeleteDocument();
   const nav = useNavigate();
   const loc = useLocation();
+  const showDeleteDialog = useSignal(false);
 
   return (
-    <div>
-      <header>
-        <Link href="/">← 一覧に戻る</Link>
-        <h1>ドキュメント詳細</h1>
-      </header>
+    <div class={styles.page}>
+      <h1 class={styles.pageTitle}>ドキュメント詳細</h1>
 
       {doc.value.signedImageUrl && (
-        <div>
+        <div class={styles.imageSection}>
           <img
             src={doc.value.signedImageUrl}
             alt="元画像"
-            width={400}
-            height={300}
+            class={styles.documentImage}
+            width={600}
+            height={400}
           />
         </div>
       )}
 
-      <dl>
-        <dt>カテゴリ</dt>
-        <dd>{doc.value.category || "未分類"}</dd>
+      <div class={styles.detailCard}>
+        <div class={styles.detailItem}>
+          <div class={styles.detailLabel}>カテゴリ</div>
+          <div class={styles.detailValue}>
+            <span
+              class={[
+                styles.categoryBadge,
+                !doc.value.category ? styles.uncategorized : "",
+              ].join(" ")}
+            >
+              {doc.value.category || "未分類"}
+            </span>
+          </div>
+        </div>
 
-        <dt>抽出テキスト</dt>
-        <dd>
-          <pre>{doc.value.extractedText}</pre>
-        </dd>
+        <div class={styles.detailItem}>
+          <div class={styles.detailLabel}>抽出テキスト</div>
+          <div class={styles.detailValue}>
+            <pre class={styles.extractedText}>{doc.value.extractedText}</pre>
+          </div>
+        </div>
 
-        <dt>メモ</dt>
-        <dd>{doc.value.memo || "（なし）"}</dd>
+        <div class={styles.detailItem}>
+          <div class={styles.detailLabel}>メモ</div>
+          <div class={styles.detailValue}>
+            {doc.value.memo ? (
+              doc.value.memo
+            ) : (
+              <span class={styles.muted}>（なし）</span>
+            )}
+          </div>
+        </div>
 
-        <dt>作成日時</dt>
-        <dd>{new Date(doc.value.createdAt).toLocaleString("ja-JP")}</dd>
+        <div class={styles.detailItem}>
+          <div class={styles.detailLabel}>作成日時</div>
+          <div class={[styles.detailValue, styles.dateValue].join(" ")}>
+            {new Date(doc.value.createdAt).toLocaleString("ja-JP")}
+          </div>
+        </div>
 
-        <dt>更新日時</dt>
-        <dd>{new Date(doc.value.updatedAt).toLocaleString("ja-JP")}</dd>
-      </dl>
+        <div class={styles.detailItem}>
+          <div class={styles.detailLabel}>更新日時</div>
+          <div class={[styles.detailValue, styles.dateValue].join(" ")}>
+            {new Date(doc.value.updatedAt).toLocaleString("ja-JP")}
+          </div>
+        </div>
+      </div>
 
-      <nav>
-        <Link href={`/documents/${loc.params.id}/edit`}>編集</Link>
-
-        <button
-          type="button"
-          onClick$={async () => {
-            if (!confirm("このドキュメントを削除しますか？")) return;
-            const result = await deleteAction.submit();
-            if (result.value && "success" in result.value) {
-              nav("/");
-            }
+      <div class={styles.actions}>
+        <Link href={`/documents/${loc.params.id}/edit`}>
+          <Button variant="secondary">編集</Button>
+        </Link>
+        <Button
+          variant="danger"
+          onClick$={() => {
+            showDeleteDialog.value = true;
           }}
           disabled={deleteAction.isRunning}
         >
           {deleteAction.isRunning ? "削除中…" : "削除"}
-        </button>
-      </nav>
+        </Button>
+      </div>
+
+      <ConfirmDialog
+        open={showDeleteDialog.value}
+        title="ドキュメントを削除"
+        message="このドキュメントを削除しますか？この操作は取り消せません。"
+        confirmLabel="削除する"
+        cancelLabel="キャンセル"
+        variant="danger"
+        onConfirm$={async () => {
+          showDeleteDialog.value = false;
+          const result = await deleteAction.submit();
+          if (result.value && "success" in result.value) {
+            nav("/");
+          }
+        }}
+        onCancel$={() => {
+          showDeleteDialog.value = false;
+        }}
+      />
 
       {deleteAction.value &&
         "error" in deleteAction.value &&
         deleteAction.value.error && (
-          <p role="alert">{deleteAction.value.error}</p>
+          <p class={styles.errorMessage} role="alert">
+            {deleteAction.value.error}
+          </p>
         )}
     </div>
   );

@@ -4,7 +4,8 @@ let db: Firestore | null = null;
 
 function getDb(): Firestore {
   if (!db) {
-    db = new Firestore();
+    const projectId = process.env.GCP_PROJECT_ID;
+    db = projectId ? new Firestore({ projectId }) : new Firestore();
   }
   return db;
 }
