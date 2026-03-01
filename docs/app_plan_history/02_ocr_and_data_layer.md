@@ -108,14 +108,14 @@ Cloud Vision API による OCR 処理のサーバーサイド実装と、Firesto
 
 ### ライブラリ・ツール選定
 
-| 領域 | 候補 | 選定理由・備考 |
-|---|---|---|
-| Vision API クライアント | `@google-cloud/vision` | GCP 公式 Node.js クライアント。型定義付き |
-| Firestore クライアント | `@google-cloud/firestore` (Admin SDK) | サーバーサイド専用。`server$` 内で使用するため Admin SDK が適切 |
-| Cloud Storage クライアント | `@google-cloud/storage` | 署名付き URL 生成、ファイルアップロード/削除に使用 |
-| ID 生成 | `crypto.randomUUID()` (Node.js 組み込み) | 外部ライブラリ不要。Firestore の doc ID として使用 |
-| バリデーション | `zod` | リクエストボディのスキーマ検証。Qwik との相性も良い |
-| 画像処理 | `sharp`（必要に応じて） | サムネイル生成が必要な場合のみ。MVP では不要の可能性あり |
+| 領域                       | 候補                                     | 選定理由・備考                                                  |
+| -------------------------- | ---------------------------------------- | --------------------------------------------------------------- |
+| Vision API クライアント    | `@google-cloud/vision`                   | GCP 公式 Node.js クライアント。型定義付き                       |
+| Firestore クライアント     | `@google-cloud/firestore` (Admin SDK)    | サーバーサイド専用。`server$` 内で使用するため Admin SDK が適切 |
+| Cloud Storage クライアント | `@google-cloud/storage`                  | 署名付き URL 生成、ファイルアップロード/削除に使用              |
+| ID 生成                    | `crypto.randomUUID()` (Node.js 組み込み) | 外部ライブラリ不要。Firestore の doc ID として使用              |
+| バリデーション             | `zod`                                    | リクエストボディのスキーマ検証。Qwik との相性も良い             |
+| 画像処理                   | `sharp`（必要に応じて）                  | サムネイル生成が必要な場合のみ。MVP では不要の可能性あり        |
 
 ### 設計判断
 

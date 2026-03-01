@@ -130,14 +130,14 @@ MVP1 で定義された 4 画面（一覧・新規登録・詳細・編集）の
 
 ### ライブラリ・ツール選定
 
-| 領域 | 候補 | 選定理由・備考 |
-|---|---|---|
-| CSS フレームワーク | CSS Modules (Qwik 組み込み) or Tailwind CSS | Qwik は CSS Modules をネイティブサポート。Tailwind を使う場合は `@tailwindcss/vite` プラグインを導入 |
-| 日付フォーマット | `Intl.DateTimeFormat` (ブラウザ組み込み) or `date-fns` | 「3日前」等の相対表示が必要な場合は `Intl.RelativeTimeFormat` で対応可能。不足なら `date-fns` を導入 |
-| フォームバリデーション | `zod` + Qwik City の `routeAction$` バリデーション | `zod` でスキーマ定義し、`routeAction$` の `zod$` ヘルパーでサーバーサイドバリデーション |
-| アイコン | `qwikest/icons` or SVG 直接埋め込み | MVP では最小限のアイコン使用に留める |
-| トースト / 通知 | 自前実装（Qwik シグナル + CSS） | 保存・削除完了時のフィードバック。MVP では外部ライブラリなしで十分 |
-| サジェスト UI | 自前実装（datalist 要素 or カスタムドロップダウン） | HTML の `<datalist>` が最軽量。スタイリングの自由度が必要なら `<input>` + ドロップダウンリストを自前実装 |
+| 領域                   | 候補                                                   | 選定理由・備考                                                                                           |
+| ---------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| CSS フレームワーク     | CSS Modules (Qwik 組み込み) or Tailwind CSS            | Qwik は CSS Modules をネイティブサポート。Tailwind を使う場合は `@tailwindcss/vite` プラグインを導入     |
+| 日付フォーマット       | `Intl.DateTimeFormat` (ブラウザ組み込み) or `date-fns` | 「3日前」等の相対表示が必要な場合は `Intl.RelativeTimeFormat` で対応可能。不足なら `date-fns` を導入     |
+| フォームバリデーション | `zod` + Qwik City の `routeAction$` バリデーション     | `zod` でスキーマ定義し、`routeAction$` の `zod$` ヘルパーでサーバーサイドバリデーション                  |
+| アイコン               | `qwikest/icons` or SVG 直接埋め込み                    | MVP では最小限のアイコン使用に留める                                                                     |
+| トースト / 通知        | 自前実装（Qwik シグナル + CSS）                        | 保存・削除完了時のフィードバック。MVP では外部ライブラリなしで十分                                       |
+| サジェスト UI          | 自前実装（datalist 要素 or カスタムドロップダウン）    | HTML の `<datalist>` が最軽量。スタイリングの自由度が必要なら `<input>` + ドロップダウンリストを自前実装 |
 
 ### 設計判断
 

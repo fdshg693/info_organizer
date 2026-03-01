@@ -78,7 +78,7 @@ Qwik + Qwik City によるフロントエンド/サーバーサイドの基盤�
 
 - Dockerfile の作成（Qwik SSR の本番ビルド）
 - Artifact Registry へのプッシュ → Cloud Run へのデプロイ
-- 手動デプロイ用のスクリプトを整備（MVP では GitHub Actions 等の自動化は後回しでも可）
+- 手動デプロイ用のスクリプトを整備（MVP では GitHub Actions は利用しない）
 
 ### 3-2. ローカル開発のエミュレーション
 
@@ -91,14 +91,14 @@ Qwik + Qwik City によるフロントエンド/サーバーサイドの基盤�
 
 ### ライブラリ・ツール選定
 
-| 領域 | 候補 | 選定理由・備考 |
-|---|---|---|
-| フレームワーク | Qwik v1.x + Qwik City | README で確定済み。Resumable なアーキテクチャにより初期ロード高速 |
-| ビルドツール | Vite 7.x | Qwik が Vite ベースのため必然 |
-| パッケージマネージャ | pnpm | ワークスペース対応、ディスク効率が良い |
-| IaC | Terraform + Google Provider | GCP リソースのコード管理。`google` / `google-beta` provider を使用 |
-| Linter/Formatter | ESLint + Prettier | Qwik 用の ESLint プラグイン（`eslint-plugin-qwik`）を併用 |
-| 型チェック | TypeScript 5.x | strict mode 推奨。Qwik のコンポーネント型に対応 |
+| 領域                 | 候補                        | 選定理由・備考                                                     |
+| -------------------- | --------------------------- | ------------------------------------------------------------------ |
+| フレームワーク       | Qwik v1.x + Qwik City       | README で確定済み。Resumable なアーキテクチャにより初期ロード高速  |
+| ビルドツール         | Vite 7.x                    | Qwik が Vite ベースのため必然                                      |
+| パッケージマネージャ | pnpm                        | ワークスペース対応、ディスク効率が良い                             |
+| IaC                  | Terraform + Google Provider | GCP リソースのコード管理。`google` / `google-beta` provider を使用 |
+| Linter/Formatter     | ESLint + Prettier           | Qwik 用の ESLint プラグイン（`eslint-plugin-qwik`）を併用          |
+| 型チェック           | TypeScript 5.x              | strict mode 推奨。Qwik のコンポーネント型に対応                    |
 
 ### 設計判断
 
