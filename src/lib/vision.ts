@@ -33,3 +33,36 @@ export async function detectText(imageBuffer: Buffer): Promise<OcrResult> {
 
   return { text: fullText, rawResult };
 }
+
+/**
+ * Cloud Vision API で PDF からテキストを抽出する。
+ * batchAnnotateFiles を使用（最大 5 ページ）。
+ */
+export async function detectTextFromPdf(
+  pdfBuffer: Buffer,
+): Promise<OcrResult> {
+  const visionClient = getClient();
+
+  const [result] = await visionClient.batchAnnotateFiles({
+    requests: [
+      {
+        inputConfig: {
+          content: pdfBuffer,
+          mimeType: "application/pdf",
+        },
+        features: [{ type: "DOCUMENT_TEXT_DETECTION" }],
+      },
+    ],
+  });
+
+  const pages = result.responses?.[0]?.responses ?? [];
+  const fullText = pages
+    .map((page) => page.fullTextAnnotation?.text ?? "")
+    .join("\n");
+  const rawResult = JSON.parse(JSON.stringify(result)) as Record<
+    string,
+    unknown
+  >;
+
+  return { text: fullText, rawResult };
+}

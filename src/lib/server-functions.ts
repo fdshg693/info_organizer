@@ -2,14 +2,14 @@
  * サーバーサイド処理の統合モジュール。
  * 新規登録フロー（アップロード → OCR → 保存）の処理を提供する。
  */
-import { detectText } from "./vision";
+import { detectText, detectTextFromPdf } from "./vision";
 import { uploadImage, getSignedUrl, deleteImage } from "./storage";
 import {
   createDocument,
   deleteDocument as deleteDoc,
   type CreateDocumentInput,
 } from "./firestore";
-import { getExtFromMime } from "./validation";
+import { getExtFromMime, isPdfFile } from "./validation";
 
 export interface UploadAndOcrResult {
   documentId: string;
@@ -35,8 +35,10 @@ export async function uploadAndOcr(
   // Cloud Storage にアップロード
   const imageUrl = await uploadImage(documentId, buffer, ext, file.type);
 
-  // OCR 実行
-  const ocrResult = await detectText(buffer);
+  // OCR 実行（PDF は batchAnnotateFiles、画像は textDetection）
+  const ocrResult = isPdfFile(file.type)
+    ? await detectTextFromPdf(buffer)
+    : await detectText(buffer);
 
   return {
     documentId,

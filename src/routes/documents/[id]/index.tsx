@@ -64,17 +64,32 @@ export default component$(() => {
     <div class={styles.page}>
       <h1 class={styles.pageTitle}>ドキュメント詳細</h1>
 
-      {doc.value.signedImageUrl && (
-        <div class={styles.imageSection}>
-          <img
-            src={doc.value.signedImageUrl}
-            alt="元画像"
-            class={styles.documentImage}
-            width={600}
-            height={400}
-          />
-        </div>
-      )}
+      {doc.value.signedImageUrl &&
+        (doc.value.imageUrl.endsWith(".pdf") ? (
+          <div class={styles.imageSection}>
+            <a
+              href={doc.value.signedImageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={styles.pdfLink}
+            >
+              <span class={styles.pdfBadge} aria-hidden="true">
+                PDF
+              </span>
+              元ファイルを開く
+            </a>
+          </div>
+        ) : (
+          <div class={styles.imageSection}>
+            <img
+              src={doc.value.signedImageUrl}
+              alt="元画像"
+              class={styles.documentImage}
+              width={600}
+              height={400}
+            />
+          </div>
+        ))}
 
       <div class={styles.detailCard}>
         <div class={styles.detailItem}>

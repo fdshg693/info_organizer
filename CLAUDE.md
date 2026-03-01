@@ -34,7 +34,7 @@ Info Organizer (情報集約アプリ) — a screenshot/PDF/text extraction and 
 
 ### Key Patterns
 
-- **`server$` / `routeAction$` / `routeLoader$`**: All GCP API calls (Vision, Firestore, Storage) go through Qwik server functions to protect API keys. No client-side Firebase SDK.
+- **`server$` / `routeAction$` / `routeLoader$` / API routes (`onPost`)**: All GCP API calls (Vision, Firestore, Storage) go through Qwik server functions to protect API keys. No client-side Firebase SDK. **Note**: File uploads use API routes (`onPost`) instead of `server$` because Qwik's `server$` does not correctly serialize File objects from FormData.
 - **Admin SDK on server side**: `@google-cloud/vision`, `@google-cloud/firestore`, `@google-cloud/storage` used directly in server functions.
 - **Signed URLs**: Cloud Storage images served via time-limited signed URLs (1-hour expiration).
 - **Validation**: `zod` (v4) for request body schema validation.
@@ -50,11 +50,11 @@ Info Organizer (情報集約アプリ) — a screenshot/PDF/text extraction and 
 
 ### Server-side Library Layer (`src/lib/`)
 
-- **`vision.ts`** — Cloud Vision API client. `detectText()` uses `TEXT_DETECTION` to extract text from image buffers. Singleton client pattern.
+- **`vision.ts`** — Cloud Vision API client. `detectText()` uses `TEXT_DETECTION` for images, `detectTextFromPdf()` uses `batchAnnotateFiles` for PDFs. Singleton client pattern.
 - **`storage.ts`** — Cloud Storage operations. `uploadImage()` saves to `images/{docId}/original.{ext}`, `getSignedUrl()` returns 1-hour signed URLs, `deleteImage()` removes files.
 - **`firestore.ts`** — Firestore CRUD. `createDocument()`, `getDocument()`, `listDocuments()` (with optional category filter, ordered by `createdAt` desc), `updateDocument()`, `deleteDocument()`, `getCategories()` (unique category list).
-- **`validation.ts`** — Zod schemas for image upload (JPEG/PNG, max 10MB), document save, and document update.
-- **`server-functions.ts`** — Orchestration layer. `uploadAndOcr()` combines Storage upload + Vision OCR in one flow (generates UUID for documentId). `saveDocument()` and `deleteDocumentWithImage()` for Firestore + Storage coordination.
+- **`validation.ts`** — Zod schemas for file upload (JPEG/PNG/PDF, max 10MB, uses `superRefine` for short-circuit), document save, and document update. `isPdfFile()` helper for type detection.
+- **`server-functions.ts`** — Orchestration layer. `uploadAndOcr()` combines Storage upload + Vision OCR in one flow (generates UUID for documentId, auto-detects PDF vs image for OCR method). `saveDocument()` and `deleteDocumentWithImage()` for Firestore + Storage coordination.
 
 ### UI Layer (`src/components/ui/`)
 
@@ -81,9 +81,10 @@ Common app layout wrapping all routes via Qwik City's `Slot`:
 
 ### Route Structure (implemented)
 
-- `/` — Document list with category chip filters (URL query param `?category=`), card layout with thumbnails, relative date display, empty state with CTA
-- `/new` — Two-step card flow: (1) drag-area image upload + OCR with loading spinner via `server$`, (2) edit text + category suggest + save via `routeAction$`
-- `/documents/[id]` — Detail view with image, structured card layout, confirm dialog for delete. Uses `ConfirmDialog` component instead of `window.confirm()`
+- `/` — Document list with category chip filters (URL query param `?category=`), card layout with thumbnails (PDF badge for PDF files), relative date display, empty state with CTA
+- `/new` — Two-step card flow: (1) drag-area file upload (JPEG/PNG/PDF) + OCR via `POST /api/ocr` endpoint, (2) edit text + category suggest + save via `routeAction$`
+- `/api/ocr` — API endpoint (`onPost`) for file upload + OCR. Uses standard multipart/form-data (not `server$`) to properly handle File objects.
+- `/documents/[id]` — Detail view with image (or PDF download link), structured card layout, confirm dialog for delete. Uses `ConfirmDialog` component instead of `window.confirm()`
 - `/documents/[id]/edit` — Styled edit form with `CategorySuggest` component, cancel/save buttons
 
 ### Firestore Data Model

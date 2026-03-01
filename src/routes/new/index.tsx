@@ -6,38 +6,12 @@ import {
   useNavigate,
   type DocumentHead,
 } from "@builder.io/qwik-city";
-import { imageUploadSchema } from "~/lib/validation";
-import { uploadAndOcr, saveDocument } from "~/lib/server-functions";
+import { saveDocument } from "~/lib/server-functions";
 import { getCategories } from "~/lib/firestore";
 import { Button } from "~/components/ui/button";
 import { LoadingSpinner } from "~/components/ui/loading-spinner";
 import { CategorySuggest } from "~/components/ui/category-suggest";
 import styles from "./index.module.css";
-
-/** サーバーサイドで OCR を実行する */
-const performOcr = server$(async function (formData: FormData) {
-  const file = formData.get("file") as File | null;
-  if (!file) {
-    return { success: false as const, error: "ファイルが選択されていません" };
-  }
-
-  const parsed = imageUploadSchema.safeParse({ file });
-  if (!parsed.success) {
-    const msg = parsed.error.issues.map((i) => i.message).join(", ");
-    return { success: false as const, error: msg };
-  }
-
-  try {
-    const result = await uploadAndOcr(file);
-    return { success: true as const, data: result };
-  } catch (err) {
-    console.error("OCR failed:", err);
-    return {
-      success: false as const,
-      error: "テキスト抽出に失敗しました。もう一度お試しください。",
-    };
-  }
-});
 
 /** サーバーサイドでカテゴリ一覧を取得する */
 const fetchCategories = server$(async function () {
@@ -101,6 +75,8 @@ export default component$(() => {
   });
 
   const previewUrl = useSignal("");
+  const selectedFileIsPdf = useSignal(false);
+  const selectedFileName = useSignal("");
   const categories = useSignal<string[]>([]);
 
   // カテゴリ一覧を取得
@@ -122,7 +98,10 @@ export default component$(() => {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
     if (file) {
-      previewUrl.value = URL.createObjectURL(file);
+      const isPdf = file.type === "application/pdf";
+      selectedFileIsPdf.value = isPdf;
+      selectedFileName.value = file.name;
+      previewUrl.value = isPdf ? "pdf" : URL.createObjectURL(file);
     }
   });
 
@@ -144,24 +123,36 @@ export default component$(() => {
     const formData = new FormData();
     formData.append("file", file);
 
-    const result = await performOcr(formData);
+    try {
+      const response = await fetch("/api/ocr", {
+        method: "POST",
+        body: formData,
+      });
+      const result = await response.json();
 
-    if (result.success) {
-      ocrState.value = {
-        loading: false,
-        documentId: result.data.documentId,
-        extractedText: result.data.extractedText,
-        imageUrl: result.data.imageUrl,
-        ocrRawResult: JSON.stringify(result.data.ocrRawResult),
-        error: result.data.extractedText
-          ? ""
-          : "テキストが検出されませんでした。画像を確認してください。",
-      };
-    } else {
+      if (result.success) {
+        ocrState.value = {
+          loading: false,
+          documentId: result.data.documentId,
+          extractedText: result.data.extractedText,
+          imageUrl: result.data.imageUrl,
+          ocrRawResult: JSON.stringify(result.data.ocrRawResult),
+          error: result.data.extractedText
+            ? ""
+            : "テキストが検出されませんでした。画像を確認してください。",
+        };
+      } else {
+        ocrState.value = {
+          ...ocrState.value,
+          loading: false,
+          error: result.error,
+        };
+      }
+    } catch {
       ocrState.value = {
         ...ocrState.value,
         loading: false,
-        error: result.error,
+        error: "テキスト抽出に失敗しました。もう一度お試しください。",
       };
     }
   });
@@ -172,7 +163,7 @@ export default component$(() => {
     <div class={styles.page}>
       <h1 class={styles.pageTitle}>新規登録</h1>
 
-      {/* Step 1: 画像アップロード + OCR */}
+      {/* Step 1: ファイルアップロード + OCR */}
       <section class={styles.step}>
         <h2 class={styles.stepTitle}>
           <span
@@ -183,37 +174,51 @@ export default component$(() => {
           >
             1
           </span>
-          画像を選択してテキストを抽出
+          ファイルを選択してテキストを抽出
         </h2>
 
         <div class={styles.uploadArea}>
           <label class={styles.uploadLabel}>
             <span class={styles.uploadIcon} aria-hidden="true">
-              📷
+              📄
             </span>
-            <span>クリックして画像を選択</span>
-            <span class={styles.uploadHint}>JPEG / PNG（最大 10MB）</span>
+            <span>クリックしてファイルを選択</span>
+            <span class={styles.uploadHint}>
+              JPEG / PNG / PDF（最大 10MB）
+            </span>
             <input
               type="file"
               name="file"
-              accept="image/jpeg,image/png"
+              accept="image/jpeg,image/png,application/pdf"
               class={styles.fileInput}
               onChange$={handleFileSelect}
             />
           </label>
         </div>
 
-        {previewUrl.value && (
-          <div class={styles.previewContainer}>
-            <img
-              src={previewUrl.value}
-              alt="プレビュー"
-              class={styles.previewImage}
-              width={600}
-              height={400}
-            />
-          </div>
-        )}
+        {previewUrl.value &&
+          (selectedFileIsPdf.value ? (
+            <div class={styles.previewContainer}>
+              <div class={styles.pdfPreview}>
+                <span class={styles.pdfIcon} aria-hidden="true">
+                  PDF
+                </span>
+                <span class={styles.pdfFileName}>
+                  {selectedFileName.value}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div class={styles.previewContainer}>
+              <img
+                src={previewUrl.value}
+                alt="プレビュー"
+                class={styles.previewImage}
+                width={600}
+                height={400}
+              />
+            </div>
+          ))}
 
         {ocrState.value.loading ? (
           <div class={styles.loadingWrapper}>

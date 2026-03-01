@@ -97,6 +97,20 @@
   background-color: var(--color-bg);
 }
 
+.thumbnailPdf {
+  flex-shrink: 0;
+  width: 5rem;
+  height: 5rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
 .thumbnailPlaceholder {
   flex-shrink: 0;
   width: 5rem;

@@ -99,13 +99,17 @@ export default component$(() => {
             <li key={doc.id} class={styles.documentCard}>
               <Link href={`/documents/${doc.id}`} class={styles.cardLink}>
                 {doc.signedImageUrl ? (
-                  <img
-                    src={doc.signedImageUrl}
-                    alt=""
-                    class={styles.thumbnail}
-                    width={80}
-                    height={80}
-                  />
+                  doc.imageUrl.endsWith(".pdf") ? (
+                    <div class={styles.thumbnailPdf}>PDF</div>
+                  ) : (
+                    <img
+                      src={doc.signedImageUrl}
+                      alt=""
+                      class={styles.thumbnail}
+                      width={80}
+                      height={80}
+                    />
+                  )
                 ) : (
                   <div class={styles.thumbnailPlaceholder}>No Image</div>
                 )}
