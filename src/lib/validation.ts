@@ -63,7 +63,7 @@ export const documentSaveSchema = z.object({
   memo: z.string().default(""),
   title: z.string().default(""),
   summary: z.string().default(""),
-  imageUrl: z.string().min(1, "画像URLが必要です"),
+  imageUrl: z.string().default(""),
   ocrRawResult: z.record(z.string(), z.unknown()).default({}),
 });
 

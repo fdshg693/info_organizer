@@ -114,7 +114,9 @@ export default component$(() => {
                     />
                   )
                 ) : (
-                  <div class={styles.thumbnailPlaceholder}>No Image</div>
+                  <div class={styles.thumbnailPlaceholder}>
+                    <span aria-hidden="true">Aa</span>
+                  </div>
                 )}
                 <div class={styles.cardContent}>
                   <div class={styles.cardHeader}>

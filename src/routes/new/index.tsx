@@ -20,20 +20,21 @@ const fetchCategories = server$(async function () {
 
 /** ドキュメント保存アクション */
 export const useSaveDocument = routeAction$(async (data, requestEvent) => {
-  const documentId = data.documentId as string;
+  const documentId =
+    (data.documentId as string) || crypto.randomUUID();
   const extractedText = data.extractedText as string;
   const category = (data.category as string) ?? "";
   const memo = (data.memo as string) ?? "";
   const title = (data.title as string) ?? "";
   const summary = (data.summary as string) ?? "";
-  const imageUrl = data.imageUrl as string;
+  const imageUrl = (data.imageUrl as string) ?? "";
   const ocrRawResult = JSON.parse(
     (data.ocrRawResult as string) || "{}",
   ) as Record<string, unknown>;
 
-  if (!documentId || !extractedText || !imageUrl) {
+  if (!extractedText) {
     return requestEvent.fail(400, {
-      error: "必須項目が不足しています",
+      error: "テキストを入力してください",
     });
   }
 
@@ -78,6 +79,7 @@ export default component$(() => {
     error: "",
   });
 
+  const textOnlyMode = useSignal(false);
   const previewUrl = useSignal("");
   const selectedFileIsPdf = useSignal(false);
   const selectedFileName = useSignal("");
@@ -162,6 +164,7 @@ export default component$(() => {
   });
 
   const hasOcrResult = ocrState.value.documentId !== "";
+  const showStep2 = hasOcrResult || textOnlyMode.value;
 
   return (
     <div class={styles.page}>
@@ -173,7 +176,7 @@ export default component$(() => {
           <span
             class={[
               styles.stepNumber,
-              hasOcrResult ? styles.stepCompleted : "",
+              showStep2 ? styles.stepCompleted : "",
             ].join(" ")}
           >
             1
@@ -246,14 +249,30 @@ export default component$(() => {
             {ocrState.value.error}
           </p>
         )}
+
+        {!showStep2 && (
+          <div class={styles.skipWrapper}>
+            <button
+              type="button"
+              class={styles.skipButton}
+              onClick$={() => {
+                textOnlyMode.value = true;
+              }}
+            >
+              画像なしでテキストを直接入力する
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Step 2: 抽出結果の確認・編集・保存 */}
-      {hasOcrResult && (
+      {showStep2 && (
         <section class={styles.step}>
           <h2 class={styles.stepTitle}>
             <span class={styles.stepNumber}>2</span>
-            内容を確認して保存
+            {textOnlyMode.value
+              ? "テキストを入力して保存"
+              : "内容を確認して保存"}
           </h2>
 
           <Form action={saveAction}>
@@ -301,7 +320,7 @@ export default component$(() => {
 
             <div class={styles.formGroup}>
               <label for="extractedText" class={styles.label}>
-                抽出テキスト
+                {textOnlyMode.value ? "テキスト" : "抽出テキスト"}
               </label>
               <textarea
                 id="extractedText"

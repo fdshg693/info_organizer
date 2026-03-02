@@ -53,7 +53,7 @@ Info Organizer (情報集約アプリ) — a screenshot/PDF/text extraction and 
 - **`vision.ts`** — Cloud Vision API client. `detectText()` uses `TEXT_DETECTION` for images, `detectTextFromPdf()` uses `batchAnnotateFiles` for PDFs. Singleton client pattern.
 - **`storage.ts`** — Cloud Storage operations. `uploadImage()` saves to `images/{docId}/original.{ext}`, `getSignedUrl()` returns 1-hour signed URLs, `deleteImage()` removes files.
 - **`firestore.ts`** — Firestore CRUD. `createDocument()`, `getDocument()`, `listDocuments()` (with optional category filter, ordered by `createdAt` desc), `updateDocument()`, `deleteDocument()`, `getCategories()` (unique category list).
-- **`validation.ts`** — Zod schemas for file upload (JPEG/PNG/PDF, max 10MB, uses `superRefine` for short-circuit), document save, and document update. `isPdfFile()` helper for type detection.
+- **`validation.ts`** — Zod schemas for file upload (JPEG/PNG/PDF, max 10MB, uses `superRefine` for short-circuit), document save (`imageUrl` optional, defaults to empty string), and document update. `isPdfFile()` helper for type detection.
 - **`server-functions.ts`** — Orchestration layer. `uploadAndOcr()` combines Storage upload + Vision OCR in one flow (generates UUID for documentId, auto-detects PDF vs image for OCR method). `saveDocument()` and `deleteDocumentWithImage()` for Firestore + Storage coordination.
 
 ### UI Layer (`src/components/ui/`)
@@ -81,10 +81,10 @@ Common app layout wrapping all routes via Qwik City's `Slot`:
 
 ### Route Structure (implemented)
 
-- `/` — Document list with category chip filters (URL query param `?category=`, active state uses `useLocation()`), card layout with title/summary/thumbnails (PDF badge for PDF files), relative date display, empty state with CTA
-- `/new` — Two-step card flow: (1) drag-area file upload (JPEG/PNG/PDF) + OCR via `POST /api/ocr` endpoint, (2) title + summary + extracted text + category suggest + memo + save via `routeAction$`
+- `/` — Document list with category chip filters (URL query param `?category=`, active state uses `useLocation()`), card layout with title/summary/thumbnails (PDF badge for PDF files, "Aa" text icon placeholder for text-only documents), relative date display, empty state with CTA
+- `/new` — Two-step card flow: (1) drag-area file upload (JPEG/PNG/PDF) + OCR via `POST /api/ocr` endpoint **or** "画像なしでテキストを直接入力する" link to skip OCR, (2) title + summary + extracted text (label changes to "テキスト" in text-only mode) + category suggest + memo + save via `routeAction$`. When no image is uploaded, `documentId` is auto-generated (UUID) at save time and `imageUrl` is stored as empty string.
 - `/api/ocr` — API endpoint (`onPost`) for file upload + OCR. Uses standard multipart/form-data (not `server$`) to properly handle File objects.
-- `/documents/[id]` — Detail view with title (page heading), summary, image (or PDF download link), structured card layout, confirm dialog for delete. Uses `ConfirmDialog` component instead of `window.confirm()`
+- `/documents/[id]` — Detail view with title (page heading), summary, image display via signed URL (or PDF download link; hidden when `imageUrl` is empty), structured card layout, confirm dialog for delete. Uses `ConfirmDialog` component instead of `window.confirm()`
 - `/documents/[id]/edit` — Styled edit form with title, summary, extracted text, `CategorySuggest` component, memo, cancel/save buttons
 
 ### Firestore Data Model
@@ -96,7 +96,7 @@ documents/{documentId}/
   ├── extractedText: string
   ├── category: string (empty = "未分類")
   ├── memo: string
-  ├── imageUrl: string
+  ├── imageUrl: string (empty = 画像なし/テキスト直接入力)
   ├── ocrRawResult: map
   ├── createdAt: timestamp
   └── updatedAt: timestamp
