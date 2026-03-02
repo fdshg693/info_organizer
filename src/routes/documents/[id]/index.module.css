@@ -9,6 +9,13 @@
   font-weight: 700;
 }
 
+.summaryText {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin: calc(-1 * var(--space-md)) 0 0;
+}
+
 /* Image section */
 .imageSection {
   text-align: center;

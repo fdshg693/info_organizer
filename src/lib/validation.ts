@@ -61,6 +61,8 @@ export const documentSaveSchema = z.object({
   extractedText: z.string().min(1, "テキストが空です"),
   category: z.string().default(""),
   memo: z.string().default(""),
+  title: z.string().default(""),
+  summary: z.string().default(""),
   imageUrl: z.string().min(1, "画像URLが必要です"),
   ocrRawResult: z.record(z.string(), z.unknown()).default({}),
 });
@@ -70,6 +72,8 @@ export const documentUpdateSchema = z.object({
   extractedText: z.string().min(1, "テキストが空です"),
   category: z.string().default(""),
   memo: z.string().default(""),
+  title: z.string().default(""),
+  summary: z.string().default(""),
 });
 
 /** MIME タイプから拡張子を取得 */

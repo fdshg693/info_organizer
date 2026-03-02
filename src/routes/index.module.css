@@ -160,6 +160,16 @@
   margin-left: auto;
 }
 
+.cardTitle {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.4;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .cardText {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);

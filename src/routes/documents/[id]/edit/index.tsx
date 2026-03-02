@@ -37,13 +37,15 @@ export const useUpdateDocument = routeAction$(async (data, requestEvent) => {
   const extractedText = data.extractedText as string;
   const category = (data.category as string) ?? "";
   const memo = (data.memo as string) ?? "";
+  const title = (data.title as string) ?? "";
+  const summary = (data.summary as string) ?? "";
 
   if (!extractedText) {
     return requestEvent.fail(400, { error: "テキストは必須です" });
   }
 
   try {
-    await updateDocument(id, { extractedText, category, memo });
+    await updateDocument(id, { title, summary, extractedText, category, memo });
     return { success: true };
   } catch (err) {
     console.error("Update failed:", err);
@@ -73,6 +75,34 @@ export default component$(() => {
 
       <div class={styles.formCard}>
         <Form action={updateAction}>
+          <div class={styles.formGroup}>
+            <label for="title" class={styles.label}>
+              タイトル
+            </label>
+            <input
+              id="title"
+              name="title"
+              type="text"
+              class={styles.input}
+              value={doc.value.title}
+              placeholder="タイトルを入力（任意）"
+            />
+          </div>
+
+          <div class={styles.formGroup}>
+            <label for="summary" class={styles.label}>
+              概要
+            </label>
+            <textarea
+              id="summary"
+              name="summary"
+              rows={3}
+              class={styles.textarea}
+              value={doc.value.summary}
+              placeholder="概要を入力（任意）"
+            />
+          </div>
+
           <div class={styles.formGroup}>
             <label for="extractedText" class={styles.label}>
               抽出テキスト

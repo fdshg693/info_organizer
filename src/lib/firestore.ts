@@ -15,6 +15,8 @@ const COLLECTION = "documents";
 /** Firestore に保存されたドキュメントの型 */
 export interface DocumentData {
   id: string;
+  title: string;
+  summary: string;
   extractedText: string;
   category: string;
   memo: string;
@@ -27,6 +29,8 @@ export interface DocumentData {
 /** 新規ドキュメント作成の入力型 */
 export interface CreateDocumentInput {
   id: string;
+  title: string;
+  summary: string;
   extractedText: string;
   category: string;
   memo: string;
@@ -36,6 +40,8 @@ export interface CreateDocumentInput {
 
 /** ドキュメント更新の入力型 */
 export interface UpdateDocumentInput {
+  title: string;
+  summary: string;
   extractedText: string;
   category: string;
   memo: string;
@@ -47,6 +53,8 @@ function toDocumentData(
 ): DocumentData {
   return {
     id,
+    title: data.title ?? "",
+    summary: data.summary ?? "",
     extractedText: data.extractedText ?? "",
     category: data.category ?? "",
     memo: data.memo ?? "",
@@ -65,6 +73,8 @@ export async function createDocument(
   const now = FieldValue.serverTimestamp();
 
   await docRef.set({
+    title: input.title,
+    summary: input.summary,
     extractedText: input.extractedText,
     category: input.category,
     memo: input.memo,
@@ -111,6 +121,8 @@ export async function updateDocument(
   const docRef = getDb().collection(COLLECTION).doc(id);
 
   await docRef.update({
+    title: input.title,
+    summary: input.summary,
     extractedText: input.extractedText,
     category: input.category,
     memo: input.memo,

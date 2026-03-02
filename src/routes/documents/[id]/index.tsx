@@ -62,7 +62,13 @@ export default component$(() => {
 
   return (
     <div class={styles.page}>
-      <h1 class={styles.pageTitle}>ドキュメント詳細</h1>
+      <h1 class={styles.pageTitle}>
+        {doc.value.title || "ドキュメント詳細"}
+      </h1>
+
+      {doc.value.summary && (
+        <p class={styles.summaryText}>{doc.value.summary}</p>
+      )}
 
       {doc.value.signedImageUrl &&
         (doc.value.imageUrl.endsWith(".pdf") ? (

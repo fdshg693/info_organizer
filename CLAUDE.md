@@ -81,16 +81,18 @@ Common app layout wrapping all routes via Qwik City's `Slot`:
 
 ### Route Structure (implemented)
 
-- `/` — Document list with category chip filters (URL query param `?category=`), card layout with thumbnails (PDF badge for PDF files), relative date display, empty state with CTA
-- `/new` — Two-step card flow: (1) drag-area file upload (JPEG/PNG/PDF) + OCR via `POST /api/ocr` endpoint, (2) edit text + category suggest + save via `routeAction$`
+- `/` — Document list with category chip filters (URL query param `?category=`, active state uses `useLocation()`), card layout with title/summary/thumbnails (PDF badge for PDF files), relative date display, empty state with CTA
+- `/new` — Two-step card flow: (1) drag-area file upload (JPEG/PNG/PDF) + OCR via `POST /api/ocr` endpoint, (2) title + summary + extracted text + category suggest + memo + save via `routeAction$`
 - `/api/ocr` — API endpoint (`onPost`) for file upload + OCR. Uses standard multipart/form-data (not `server$`) to properly handle File objects.
-- `/documents/[id]` — Detail view with image (or PDF download link), structured card layout, confirm dialog for delete. Uses `ConfirmDialog` component instead of `window.confirm()`
-- `/documents/[id]/edit` — Styled edit form with `CategorySuggest` component, cancel/save buttons
+- `/documents/[id]` — Detail view with title (page heading), summary, image (or PDF download link), structured card layout, confirm dialog for delete. Uses `ConfirmDialog` component instead of `window.confirm()`
+- `/documents/[id]/edit` — Styled edit form with title, summary, extracted text, `CategorySuggest` component, memo, cancel/save buttons
 
 ### Firestore Data Model
 
 ```
 documents/{documentId}/
+  ├── title: string (empty = 未設定, v0.2 追加)
+  ├── summary: string (empty = 未設定, AI生成可能, v0.2 追加)
   ├── extractedText: string
   ├── category: string (empty = "未分類")
   ├── memo: string
@@ -99,6 +101,8 @@ documents/{documentId}/
   ├── createdAt: timestamp
   └── updatedAt: timestamp
 ```
+
+**後方互換性**: 既存ドキュメントに `title`/`summary` が未設定の場合は空文字にフォールバック（マイグレーション不要）。
 
 Cloud Storage path: `gs://{bucket}/images/{documentId}/original.{ext}`
 

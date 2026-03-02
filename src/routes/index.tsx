@@ -1,5 +1,10 @@
 import { component$ } from "@builder.io/qwik";
-import { routeLoader$, type DocumentHead, Link } from "@builder.io/qwik-city";
+import {
+  routeLoader$,
+  useLocation,
+  type DocumentHead,
+  Link,
+} from "@builder.io/qwik-city";
 import { listDocuments, getCategories } from "~/lib/firestore";
 import { getSignedUrl } from "~/lib/storage";
 import styles from "./index.module.css";
@@ -43,11 +48,9 @@ function formatRelativeDate(isoString: string): string {
 export default component$(() => {
   const documents = useDocuments();
   const categories = useCategories();
+  const loc = useLocation();
 
-  const currentCategory =
-    typeof window !== "undefined"
-      ? new URL(window.location.href).searchParams.get("category")
-      : null;
+  const currentCategory = loc.url.searchParams.get("category") || "";
 
   return (
     <div class={styles.page}>
@@ -59,7 +62,7 @@ export default component$(() => {
             href="/"
             class={[
               styles.chip,
-              !currentCategory ? styles.chipActive : "",
+              currentCategory === "" ? styles.chipActive : "",
             ].join(" ")}
           >
             すべて
@@ -127,10 +130,16 @@ export default component$(() => {
                       {formatRelativeDate(doc.createdAt)}
                     </time>
                   </div>
+                  <h3 class={styles.cardTitle}>
+                    {doc.title ||
+                      (doc.extractedText.length > 50
+                        ? doc.extractedText.slice(0, 50) + "…"
+                        : doc.extractedText || "無題")}
+                  </h3>
                   <p class={styles.cardText}>
-                    {doc.extractedText.length > 100
-                      ? doc.extractedText.slice(0, 100) + "…"
-                      : doc.extractedText}
+                    {(doc.summary || doc.extractedText).length > 100
+                      ? (doc.summary || doc.extractedText).slice(0, 100) + "…"
+                      : doc.summary || doc.extractedText}
                   </p>
                 </div>
               </Link>

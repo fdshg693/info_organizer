@@ -24,6 +24,8 @@ export const useSaveDocument = routeAction$(async (data, requestEvent) => {
   const extractedText = data.extractedText as string;
   const category = (data.category as string) ?? "";
   const memo = (data.memo as string) ?? "";
+  const title = (data.title as string) ?? "";
+  const summary = (data.summary as string) ?? "";
   const imageUrl = data.imageUrl as string;
   const ocrRawResult = JSON.parse(
     (data.ocrRawResult as string) || "{}",
@@ -38,6 +40,8 @@ export const useSaveDocument = routeAction$(async (data, requestEvent) => {
   try {
     await saveDocument({
       id: documentId,
+      title,
+      summary,
       extractedText,
       category,
       memo,
@@ -268,6 +272,32 @@ export default component$(() => {
               name="ocrRawResult"
               value={ocrState.value.ocrRawResult}
             />
+
+            <div class={styles.formGroup}>
+              <label for="title" class={styles.label}>
+                タイトル
+              </label>
+              <input
+                id="title"
+                name="title"
+                type="text"
+                class={styles.input}
+                placeholder="タイトルを入力（任意）"
+              />
+            </div>
+
+            <div class={styles.formGroup}>
+              <label for="summary" class={styles.label}>
+                概要
+              </label>
+              <textarea
+                id="summary"
+                name="summary"
+                rows={3}
+                class={styles.textarea}
+                placeholder="概要を入力（任意）"
+              />
+            </div>
 
             <div class={styles.formGroup}>
               <label for="extractedText" class={styles.label}>
