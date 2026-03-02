@@ -13,3 +13,16 @@ resource "google_secret_manager_secret" "vision_api_key" {
 
   depends_on = [google_project_service.apis]
 }
+
+# Gemini API キー（AI 概要生成用）
+# 実際の値は terraform apply 後に手動設定:
+#   gcloud secrets versions add {app_name}-gemini-api-key --data-file=- <<< "YOUR_API_KEY"
+resource "google_secret_manager_secret" "gemini_api_key" {
+  secret_id = "${var.app_name}-gemini-api-key"
+
+  replication {
+    auto {}
+  }
+
+  depends_on = [google_project_service.apis]
+}

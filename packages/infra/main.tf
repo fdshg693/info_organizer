@@ -19,6 +19,7 @@ resource "google_project_service" "apis" {
     "run.googleapis.com",
     "artifactregistry.googleapis.com",
     "secretmanager.googleapis.com",
+    "generativelanguage.googleapis.com",
   ])
 
   service            = each.value

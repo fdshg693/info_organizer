@@ -28,12 +28,12 @@ Defined in `variables.tf`. Supplied via `terraform.tfvars` (git-ignored; see `te
 
 | File                   | Resource Type                | Key Details                                                                               |
 | ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------- |
-| `main.tf`              | Provider config + API enable | Enables 6 GCP APIs via `for_each`; `disable_on_destroy = false`                           |
+| `main.tf`              | Provider config + API enable | Enables 7 GCP APIs via `for_each`; `disable_on_destroy = false`                           |
 | `firestore.tf`         | Firestore database           | Native mode, `(default)` database, uses `google-beta` provider                            |
 | `storage.tf`           | Cloud Storage bucket         | Uniform ACL; 365-day lifecycle → Nearline; CORS for signed URLs                           |
 | `cloud_run.tf`         | Cloud Run v2 service + IAM   | Scale 0–2, 1 CPU / 512Mi, port 3000; public access (`allUsers`)                           |
 | `artifact_registry.tf` | Artifact Registry repo       | Docker format, stores container images                                                    |
-| `secret_manager.tf`    | Secret Manager secret        | Vision API key shell; actual value set manually via `gcloud`                              |
+| `secret_manager.tf`    | Secret Manager secrets       | Vision API key + Gemini API key; actual values set manually via `gcloud`                  |
 | `iam.tf`               | Service account + IAM roles  | Least-privilege SA for Cloud Run (see below)                                              |
 | `outputs.tf`           | Terraform outputs            | `cloud_run_url`, `storage_bucket_name`, `artifact_registry_repo`, `service_account_email` |
 
@@ -43,8 +43,8 @@ Defined in `variables.tf`. Supplied via `terraform.tfvars` (git-ignored; see `te
 - **API dependency chain**: Most resources use `depends_on = [google_project_service.apis]` to ensure APIs are enabled first.
 - **Least-privilege IAM** (`iam.tf`): Single SA (`{app_name}-run-sa`) with exactly 4 roles — `datastore.user`, `storage.objectAdmin`, `serviceusage.serviceUsageConsumer`, `secretmanager.secretAccessor`.
 - **Public access (MVP)**: Cloud Run allows unauthenticated invocation via `allUsers` IAM binding — no auth by design for single-user MVP.
-- **Secret Manager**: Only creates the secret resource; actual secret value must be added manually post-apply (`gcloud secrets versions add`).
-- **Cloud Run env vars** injected via Terraform: `NODE_ENV`, `STORAGE_BUCKET`, `GCP_PROJECT_ID`. Container image tag defaults to `latest`.
+- **Secret Manager**: Only creates the secret resources; actual values must be added manually post-apply (`gcloud secrets versions add`). Manages Vision API key and Gemini API key.
+- **Cloud Run env vars** injected via Terraform: `NODE_ENV`, `STORAGE_BUCKET`, `GCP_PROJECT_ID` (plain values), `GEMINI_API_KEY` (from Secret Manager). Container image tag defaults to `latest`.
 - **Container port**: 3000 (matches `src/entry.cloud-run.tsx` server).
 
 ## Important Notes
