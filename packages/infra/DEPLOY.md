@@ -36,7 +36,21 @@ terraform plan     # 内容を確認
 terraform apply    # リソース作成（Cloud Run はイメージ未存在で起動失敗するが正常）
 ```
 
-### 3. 初回イメージをビルド＆デプロイ
+### 3. Secret Manager に実際の API キーを設定
+
+> **重要:** Terraform はシークレットにプレースホルダー値（`REPLACE_ME`）で初期バージョンを
+> 作成します。Cloud Run が正常に動作するには、**実際の API キーで上書き**する必要があります。
+> `lifecycle { ignore_changes }` により、gcloud で値を更新しても Terraform が差分を検出することはありません。
+
+```bash
+# Gemini API キー（AI 概要生成に必要）
+echo -n "YOUR_GEMINI_API_KEY" | gcloud secrets versions add info-organizer-gemini-api-key --data-file=-
+```
+
+> **Note:** Cloud Vision API（OCR）は API キーではなく ADC（Application Default Credentials）で認証します。
+> Cloud Run のサービスアカウントに付与された IAM ロールで自動認証されるため、Secret Manager への登録は不要です。
+
+### 4. 初回イメージをビルド＆デプロイ
 
 ```powershell
 # リポジトリルートで実行
@@ -46,7 +60,7 @@ terraform apply    # リソース作成（Cloud Run はイメージ未存在で�
 deploy.ps1 が `:latest` とユニークタグの両方をプッシュし、Cloud Run にデプロイします。
 これにより Terraform で失敗していた Cloud Run が正常に起動します。
 
-### 4. ローカル開発用 .env.local を生成
+### 5. ローカル開発用 .env.local を生成
 
 ```powershell
 .\scripts\deploy.ps1 -GenerateEnv
@@ -137,6 +151,14 @@ Cloud Run がキャッシュ済みイメージを使っている可能性があ�
 ### terraform apply でイメージタグの差分が出る
 
 `cloud_run.tf` に `lifecycle { ignore_changes = [image] }` を設定済みのため、通常は発生しません。もし差分が出る場合は Terraform のバージョンを確認してください。
+
+### terraform apply で Secret not found エラーが出る
+
+Cloud Run がシークレットの `versions/latest` を参照するため、シークレットに1つもバージョンがないとエラーになります。Terraform はプレースホルダー初期バージョンを自動作成しますが、既存環境でバージョンが削除されている場合は手動で追加してください。
+
+```bash
+echo -n "REPLACE_ME" | gcloud secrets versions add info-organizer-gemini-api-key --data-file=-
+```
 
 ### Artifact Registry に認証できない
 

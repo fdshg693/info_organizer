@@ -111,7 +111,11 @@ Cloud Storage path: `gs://{bucket}/images/{documentId}/original.{ext}`
 
 ### Infrastructure (packages/infra/)
 
-Terraform manages: Firestore (native mode), Cloud Storage (with lifecycle), Cloud Run (min=0, max=2), Artifact Registry, IAM service account, Secret Manager for Vision API key. All in asia-northeast1.
+Terraform manages: Firestore (native mode), Cloud Storage (with lifecycle), Cloud Run (min=0, max=2), Artifact Registry, IAM service account, Secret Manager for Gemini API key. All in asia-northeast1.
+
+**認証方式の違い:**
+- **Cloud Vision API / Firestore / Cloud Storage** — ADC（Application Default Credentials）。Cloud Run サービスアカウントの IAM ロールで自動認証。Secret Manager 不要。
+- **Gemini API** — API キー認証（`@google/generative-ai` が ADC 非対応のため）。Secret Manager 経由で `GEMINI_API_KEY` 環境変数を Cloud Run に注入。
 
 ## Local Development
 
