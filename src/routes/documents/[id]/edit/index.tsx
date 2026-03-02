@@ -1,4 +1,4 @@
-import { component$, useVisibleTask$ } from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$, $ } from "@builder.io/qwik";
 import {
   routeLoader$,
   routeAction$,
@@ -10,6 +10,7 @@ import {
 } from "@builder.io/qwik-city";
 import { getDocument, updateDocument, getCategories } from "~/lib/firestore";
 import { Button } from "~/components/ui/button";
+import { LoadingSpinner } from "~/components/ui/loading-spinner";
 import { CategorySuggest } from "~/components/ui/category-suggest";
 import styles from "./index.module.css";
 
@@ -59,6 +60,46 @@ export default component$(() => {
   const updateAction = useUpdateDocument();
   const nav = useNavigate();
   const loc = useLocation();
+  const summaryLoading = useSignal(false);
+  const summaryError = useSignal("");
+
+  const handleGenerateSummary = $(async () => {
+    const textEl = document.getElementById(
+      "extractedText",
+    ) as HTMLTextAreaElement | null;
+    const text = textEl?.value?.trim() ?? "";
+    if (!text) {
+      summaryError.value = "テキストを入力してから生成してください";
+      return;
+    }
+
+    summaryLoading.value = true;
+    summaryError.value = "";
+
+    try {
+      const response = await fetch("/api/summary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const result = await response.json();
+
+      if (result.success) {
+        const summaryEl = document.getElementById(
+          "summary",
+        ) as HTMLTextAreaElement | null;
+        if (summaryEl) {
+          summaryEl.value = result.data.summary;
+        }
+      } else {
+        summaryError.value = result.error;
+      }
+    } catch {
+      summaryError.value = "概要の生成に失敗しました。もう一度お試しください。";
+    } finally {
+      summaryLoading.value = false;
+    }
+  });
 
   // 更新成功時に詳細ページへ遷移
   // eslint-disable-next-line qwik/no-use-visible-task
@@ -90,9 +131,27 @@ export default component$(() => {
           </div>
 
           <div class={styles.formGroup}>
-            <label for="summary" class={styles.label}>
-              概要
-            </label>
+            <div class={styles.labelRow}>
+              <label for="summary" class={styles.label}>
+                概要
+              </label>
+              <Button
+                variant="secondary"
+                type="button"
+                onClick$={handleGenerateSummary}
+                disabled={summaryLoading.value}
+                class={styles.aiButton}
+              >
+                {summaryLoading.value ? (
+                  <span class={styles.aiButtonInner}>
+                    <LoadingSpinner size="sm" />
+                    生成中…
+                  </span>
+                ) : (
+                  "AI で概要を生成"
+                )}
+              </Button>
+            </div>
             <textarea
               id="summary"
               name="summary"
@@ -101,6 +160,11 @@ export default component$(() => {
               value={doc.value.summary}
               placeholder="概要を入力（任意）"
             />
+            {summaryError.value && (
+              <p class={styles.fieldError} role="alert">
+                {summaryError.value}
+              </p>
+            )}
           </div>
 
           <div class={styles.formGroup}>

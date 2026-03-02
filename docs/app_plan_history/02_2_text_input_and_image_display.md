@@ -74,17 +74,17 @@
 
 ## 変更対象ファイル一覧
 
-| ファイル | 変更内容 |
-| --- | --- |
-| `src/routes/new/index.tsx` | 「画像なしで登録」ボタン追加、ステップ遷移ロジック変更 |
-| `src/routes/new/index.module.css` | スキップボタンのスタイル追加 |
-| `src/lib/validation.ts` | `documentSaveSchema` の `imageUrl` を optional に変更 |
-| `src/lib/server-functions.ts` | 画像なし保存の対応（`imageUrl` 空文字時の処理分岐） |
-| `src/lib/firestore.ts` | `createDocument` の `imageUrl` を optional に変更 |
-| `src/routes/documents/[id]/index.tsx` | 画像表示の改善、画像なし時の非表示処理 |
-| `src/routes/documents/[id]/index.module.css` | 画像表示のレスポンシブスタイル |
-| `src/routes/index.tsx` | 画像なしドキュメントのサムネイルプレースホルダー |
-| `src/routes/index.module.css` | プレースホルダーのスタイル |
+| ファイル                                     | 変更内容                                               |
+| -------------------------------------------- | ------------------------------------------------------ |
+| `src/routes/new/index.tsx`                   | 「画像なしで登録」ボタン追加、ステップ遷移ロジック変更 |
+| `src/routes/new/index.module.css`            | スキップボタンのスタイル追加                           |
+| `src/lib/validation.ts`                      | `documentSaveSchema` の `imageUrl` を optional に変更  |
+| `src/lib/server-functions.ts`                | 画像なし保存の対応（`imageUrl` 空文字時の処理分岐）    |
+| `src/lib/firestore.ts`                       | `createDocument` の `imageUrl` を optional に変更      |
+| `src/routes/documents/[id]/index.tsx`        | 画像表示の改善、画像なし時の非表示処理                 |
+| `src/routes/documents/[id]/index.module.css` | 画像表示のレスポンシブスタイル                         |
+| `src/routes/index.tsx`                       | 画像なしドキュメントのサムネイルプレースホルダー       |
+| `src/routes/index.module.css`                | プレースホルダーのスタイル                             |
 
 ---
 

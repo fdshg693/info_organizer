@@ -92,19 +92,19 @@ v0.2 の基盤となるデータモデル変更（`title`・`summary` フィー�
 
 ## 変更対象ファイル一覧
 
-| ファイル | 変更内容 |
-| --- | --- |
-| `src/lib/validation.ts` | `title`, `summary` フィールドをスキーマに追加 |
-| `src/lib/firestore.ts` | CRUD 操作の型・処理に `title`, `summary` を追加 |
-| `src/lib/server-functions.ts` | `saveDocument()` に `title`, `summary` を追加 |
-| `src/routes/index.tsx` | カテゴリチップの選択状態修正、カードにタイトル/概要表示 |
-| `src/routes/index.module.css` | チップのアクティブ/非アクティブスタイル修正、タイトル表示スタイル |
-| `src/routes/new/index.tsx` | タイトル・概要入力フィールド追加 |
-| `src/routes/new/index.module.css` | 新規フィールドのスタイル追加（必要に応じて） |
-| `src/routes/documents/[id]/index.tsx` | タイトル・概要の表示追加 |
-| `src/routes/documents/[id]/index.module.css` | タイトル・概要表示のスタイル追加 |
-| `src/routes/documents/[id]/edit/index.tsx` | タイトル・概要の編集フィールド追加 |
-| `src/routes/documents/[id]/edit/edit.module.css` | 新規フィールドのスタイル追加（必要に応じて） |
+| ファイル                                         | 変更内容                                                          |
+| ------------------------------------------------ | ----------------------------------------------------------------- |
+| `src/lib/validation.ts`                          | `title`, `summary` フィールドをスキーマに追加                     |
+| `src/lib/firestore.ts`                           | CRUD 操作の型・処理に `title`, `summary` を追加                   |
+| `src/lib/server-functions.ts`                    | `saveDocument()` に `title`, `summary` を追加                     |
+| `src/routes/index.tsx`                           | カテゴリチップの選択状態修正、カードにタイトル/概要表示           |
+| `src/routes/index.module.css`                    | チップのアクティブ/非アクティブスタイル修正、タイトル表示スタイル |
+| `src/routes/new/index.tsx`                       | タイトル・概要入力フィールド追加                                  |
+| `src/routes/new/index.module.css`                | 新規フィールドのスタイル追加（必要に応じて）                      |
+| `src/routes/documents/[id]/index.tsx`            | タイトル・概要の表示追加                                          |
+| `src/routes/documents/[id]/index.module.css`     | タイトル・概要表示のスタイル追加                                  |
+| `src/routes/documents/[id]/edit/index.tsx`       | タイトル・概要の編集フィールド追加                                |
+| `src/routes/documents/[id]/edit/edit.module.css` | 新規フィールドのスタイル追加（必要に応じて）                      |
 
 ---
 

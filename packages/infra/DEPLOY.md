@@ -101,13 +101,13 @@ cd packages/infra && terraform apply
 
 ## deploy.ps1 オプション一覧
 
-| オプション | 説明 |
-|---|---|
-| (なし) | ビルド＆デプロイ（タグは自動生成） |
-| `-NoCache` | Docker ビルドキャッシュを無効化 |
-| `-Tag <tag>` | イメージタグを手動指定 |
-| `-GenerateEnv` | `.env.local` を terraform.tfvars から生成（デプロイなし） |
-| `-GenerateEnv -Deploy` | `.env.local` 生成 + デプロイ |
+| オプション             | 説明                                                      |
+| ---------------------- | --------------------------------------------------------- |
+| (なし)                 | ビルド＆デプロイ（タグは自動生成）                        |
+| `-NoCache`             | Docker ビルドキャッシュを無効化                           |
+| `-Tag <tag>`           | イメージタグを手動指定                                    |
+| `-GenerateEnv`         | `.env.local` を terraform.tfvars から生成（デプロイなし） |
+| `-GenerateEnv -Deploy` | `.env.local` 生成 + デプロイ                              |
 
 ## 設定の管理
 

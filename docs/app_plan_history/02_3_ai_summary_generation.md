@@ -107,26 +107,26 @@
 
 ## 変更対象ファイル一覧
 
-| ファイル | 変更内容 |
-| --- | --- |
-| `src/lib/gemini.ts` | 新規作成: Gemini API クライアント + `generateSummary()` |
-| `src/lib/server-functions.ts` | `generateDocumentSummary()` 追加 |
-| `src/routes/api/summary/index.ts` | 新規作成: AI 概要生成 API エンドポイント |
-| `src/routes/new/index.tsx` | 「AI で概要を生成」ボタン追加 |
-| `src/routes/new/index.module.css` | ボタンのスタイル追加 |
-| `src/routes/documents/[id]/edit/index.tsx` | 「AI で概要を生成」ボタン追加 |
-| `src/routes/documents/[id]/edit/edit.module.css` | ボタンのスタイル追加 |
-| `.env.local.example` | Gemini API 関連の環境変数追加 |
-| `package.json` | Gemini API クライアントパッケージ追加 |
+| ファイル                                         | 変更内容                                                |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| `src/lib/gemini.ts`                              | 新規作成: Gemini API クライアント + `generateSummary()` |
+| `src/lib/server-functions.ts`                    | `generateDocumentSummary()` 追加                        |
+| `src/routes/api/summary/index.ts`                | 新規作成: AI 概要生成 API エンドポイント                |
+| `src/routes/new/index.tsx`                       | 「AI で概要を生成」ボタン追加                           |
+| `src/routes/new/index.module.css`                | ボタンのスタイル追加                                    |
+| `src/routes/documents/[id]/edit/index.tsx`       | 「AI で概要を生成」ボタン追加                           |
+| `src/routes/documents/[id]/edit/edit.module.css` | ボタンのスタイル追加                                    |
+| `.env.local.example`                             | Gemini API 関連の環境変数追加                           |
+| `package.json`                                   | Gemini API クライアントパッケージ追加                   |
 
 ---
 
 ## ライブラリ・ツール選定
 
-| 領域 | 候補 | 選定理由・備考 |
-| --- | --- | --- |
+| 領域                    | 候補                     | 選定理由・備考                                                                 |
+| ----------------------- | ------------------------ | ------------------------------------------------------------------------------ |
 | Gemini API クライアント | `@google-cloud/vertexai` | GCP ネイティブ。サービスアカウント認証でシームレス。Cloud Run との親和性が高い |
-| 代替 | `@google/generative-ai` | API キー認証。セットアップが簡単だが、GCP のIAM管理から外れる |
+| 代替                    | `@google/generative-ai`  | API キー認証。セットアップが簡単だが、GCP のIAM管理から外れる                  |
 
 ---
 

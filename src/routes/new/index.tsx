@@ -20,8 +20,7 @@ const fetchCategories = server$(async function () {
 
 /** ドキュメント保存アクション */
 export const useSaveDocument = routeAction$(async (data, requestEvent) => {
-  const documentId =
-    (data.documentId as string) || crypto.randomUUID();
+  const documentId = (data.documentId as string) || crypto.randomUUID();
   const extractedText = data.extractedText as string;
   const category = (data.category as string) ?? "";
   const memo = (data.memo as string) ?? "";
@@ -84,6 +83,8 @@ export default component$(() => {
   const selectedFileIsPdf = useSignal(false);
   const selectedFileName = useSignal("");
   const categories = useSignal<string[]>([]);
+  const summaryLoading = useSignal(false);
+  const summaryError = useSignal("");
 
   // カテゴリ一覧を取得
   // eslint-disable-next-line qwik/no-use-visible-task
@@ -163,6 +164,44 @@ export default component$(() => {
     }
   });
 
+  const handleGenerateSummary = $(async () => {
+    const textEl = document.getElementById(
+      "extractedText",
+    ) as HTMLTextAreaElement | null;
+    const text = textEl?.value?.trim() ?? "";
+    if (!text) {
+      summaryError.value = "テキストを入力してから生成してください";
+      return;
+    }
+
+    summaryLoading.value = true;
+    summaryError.value = "";
+
+    try {
+      const response = await fetch("/api/summary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const result = await response.json();
+
+      if (result.success) {
+        const summaryEl = document.getElementById(
+          "summary",
+        ) as HTMLTextAreaElement | null;
+        if (summaryEl) {
+          summaryEl.value = result.data.summary;
+        }
+      } else {
+        summaryError.value = result.error;
+      }
+    } catch {
+      summaryError.value = "概要の生成に失敗しました。もう一度お試しください。";
+    } finally {
+      summaryLoading.value = false;
+    }
+  });
+
   const hasOcrResult = ocrState.value.documentId !== "";
   const showStep2 = hasOcrResult || textOnlyMode.value;
 
@@ -190,9 +229,7 @@ export default component$(() => {
               📄
             </span>
             <span>クリックしてファイルを選択</span>
-            <span class={styles.uploadHint}>
-              JPEG / PNG / PDF（最大 10MB）
-            </span>
+            <span class={styles.uploadHint}>JPEG / PNG / PDF（最大 10MB）</span>
             <input
               type="file"
               name="file"
@@ -210,9 +247,7 @@ export default component$(() => {
                 <span class={styles.pdfIcon} aria-hidden="true">
                   PDF
                 </span>
-                <span class={styles.pdfFileName}>
-                  {selectedFileName.value}
-                </span>
+                <span class={styles.pdfFileName}>{selectedFileName.value}</span>
               </div>
             </div>
           ) : (
@@ -306,9 +341,27 @@ export default component$(() => {
             </div>
 
             <div class={styles.formGroup}>
-              <label for="summary" class={styles.label}>
-                概要
-              </label>
+              <div class={styles.labelRow}>
+                <label for="summary" class={styles.label}>
+                  概要
+                </label>
+                <Button
+                  variant="secondary"
+                  type="button"
+                  onClick$={handleGenerateSummary}
+                  disabled={summaryLoading.value}
+                  class={styles.aiButton}
+                >
+                  {summaryLoading.value ? (
+                    <span class={styles.aiButtonInner}>
+                      <LoadingSpinner size="sm" />
+                      生成中…
+                    </span>
+                  ) : (
+                    "AI で概要を生成"
+                  )}
+                </Button>
+              </div>
               <textarea
                 id="summary"
                 name="summary"
@@ -316,6 +369,11 @@ export default component$(() => {
                 class={styles.textarea}
                 placeholder="概要を入力（任意）"
               />
+              {summaryError.value && (
+                <p class={styles.fieldError} role="alert">
+                  {summaryError.value}
+                </p>
+              )}
             </div>
 
             <div class={styles.formGroup}>

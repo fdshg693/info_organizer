@@ -10,6 +10,7 @@ import {
   type CreateDocumentInput,
 } from "./firestore";
 import { getExtFromMime, isPdfFile } from "./validation";
+import { generateSummary } from "./gemini";
 
 export interface UploadAndOcrResult {
   documentId: string;
@@ -63,6 +64,13 @@ export async function deleteDocumentWithImage(
   imageUrl: string,
 ): Promise<void> {
   await Promise.all([deleteDoc(documentId), deleteImage(imageUrl)]);
+}
+
+/**
+ * AI 概要生成: 抽出テキストから Gemini API で概要を生成する
+ */
+export async function generateDocumentSummary(text: string): Promise<string> {
+  return generateSummary(text);
 }
 
 /**

@@ -67,6 +67,35 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
+/* Label + AI button row */
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-xs);
+}
+
+.labelRow .label {
+  margin-bottom: 0;
+}
+
+.aiButton {
+  font-size: var(--font-size-xs);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.aiButtonInner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.fieldError {
+  margin-top: var(--space-xs);
+  color: var(--color-danger);
+  font-size: var(--font-size-xs);
+}
+
 .formActions {
   display: flex;
   justify-content: flex-end;

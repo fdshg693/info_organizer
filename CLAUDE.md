@@ -28,7 +28,7 @@ Info Organizer (情報集約アプリ) — a screenshot/PDF/text extraction and 
 ### Tech Stack
 
 - **Frontend/SSR:** Qwik + Qwik City (v1.19.0), Vite (v7.3.1), TypeScript (strict)
-- **Cloud:** GCP — Cloud Run (hosting), Firestore (database), Cloud Storage (images), Cloud Vision API (OCR)
+- **Cloud:** GCP — Cloud Run (hosting), Firestore (database), Cloud Storage (images), Cloud Vision API (OCR), Gemini API (AI summary)
 - **IaC:** Terraform (>= 1.5) targeting asia-northeast1
 - **Container:** Multi-stage Docker build → distroless Node 20 image
 
@@ -54,7 +54,8 @@ Info Organizer (情報集約アプリ) — a screenshot/PDF/text extraction and 
 - **`storage.ts`** — Cloud Storage operations. `uploadImage()` saves to `images/{docId}/original.{ext}`, `getSignedUrl()` returns 1-hour signed URLs, `deleteImage()` removes files.
 - **`firestore.ts`** — Firestore CRUD. `createDocument()`, `getDocument()`, `listDocuments()` (with optional category filter, ordered by `createdAt` desc), `updateDocument()`, `deleteDocument()`, `getCategories()` (unique category list).
 - **`validation.ts`** — Zod schemas for file upload (JPEG/PNG/PDF, max 10MB, uses `superRefine` for short-circuit), document save (`imageUrl` optional, defaults to empty string), and document update. `isPdfFile()` helper for type detection.
-- **`server-functions.ts`** — Orchestration layer. `uploadAndOcr()` combines Storage upload + Vision OCR in one flow (generates UUID for documentId, auto-detects PDF vs image for OCR method). `saveDocument()` and `deleteDocumentWithImage()` for Firestore + Storage coordination.
+- **`gemini.ts`** — Gemini API client (`@google/generative-ai`). `generateSummary(text)` sends extracted text with a school-document-optimized prompt to generate 2-3 sentence summaries. Singleton model pattern. Uses `GEMINI_API_KEY` env var and `GEMINI_MODEL` (default: `gemini-2.0-flash`).
+- **`server-functions.ts`** — Orchestration layer. `uploadAndOcr()` combines Storage upload + Vision OCR in one flow (generates UUID for documentId, auto-detects PDF vs image for OCR method). `saveDocument()` and `deleteDocumentWithImage()` for Firestore + Storage coordination. `generateDocumentSummary(text)` wraps Gemini API for AI summary generation.
 
 ### UI Layer (`src/components/ui/`)
 
@@ -68,6 +69,7 @@ Reusable UI components with CSS Modules:
 ### Layout (`src/routes/layout.tsx`)
 
 Common app layout wrapping all routes via Qwik City's `Slot`:
+
 - Sticky header with app name (link to home) and contextual navigation (「+ 新規登録」on home, 「← 一覧に戻る」on other pages)
 - Centered `<main>` with `max-width: 48rem`
 - CSS Module: `layout.module.css`
@@ -82,10 +84,11 @@ Common app layout wrapping all routes via Qwik City's `Slot`:
 ### Route Structure (implemented)
 
 - `/` — Document list with category chip filters (URL query param `?category=`, active state uses `useLocation()`), card layout with title/summary/thumbnails (PDF badge for PDF files, "Aa" text icon placeholder for text-only documents), relative date display, empty state with CTA
-- `/new` — Two-step card flow: (1) drag-area file upload (JPEG/PNG/PDF) + OCR via `POST /api/ocr` endpoint **or** "画像なしでテキストを直接入力する" link to skip OCR, (2) title + summary + extracted text (label changes to "テキスト" in text-only mode) + category suggest + memo + save via `routeAction$`. When no image is uploaded, `documentId` is auto-generated (UUID) at save time and `imageUrl` is stored as empty string.
+- `/new` — Two-step card flow: (1) drag-area file upload (JPEG/PNG/PDF) + OCR via `POST /api/ocr` endpoint **or** "画像なしでテキストを直接入力する" link to skip OCR, (2) title + summary (with「AI で概要を生成」button) + extracted text (label changes to "テキスト" in text-only mode) + category suggest + memo + save via `routeAction$`. When no image is uploaded, `documentId` is auto-generated (UUID) at save time and `imageUrl` is stored as empty string.
 - `/api/ocr` — API endpoint (`onPost`) for file upload + OCR. Uses standard multipart/form-data (not `server$`) to properly handle File objects.
+- `/api/summary` — API endpoint (`onPost`) for AI summary generation. Receives `{ text: string }`, calls Gemini API, returns `{ success, data: { summary } }`.
 - `/documents/[id]` — Detail view with title (page heading), summary, image display via signed URL (or PDF download link; hidden when `imageUrl` is empty), structured card layout, confirm dialog for delete. Uses `ConfirmDialog` component instead of `window.confirm()`
-- `/documents/[id]/edit` — Styled edit form with title, summary, extracted text, `CategorySuggest` component, memo, cancel/save buttons
+- `/documents/[id]/edit` — Styled edit form with title, summary (with「AI で概要を生成」button), extracted text, `CategorySuggest` component, memo, cancel/save buttons
 
 ### Firestore Data Model
 
@@ -117,7 +120,7 @@ Terraform manages: Firestore (native mode), Cloud Storage (with lifecycle), Clou
 3. `pnpm emulator` — starts Firestore (port 8080) and Storage (port 9199) emulators with UI on port 4000
 4. `pnpm dev` — starts Vite dev server with SSR
 
-Environment variables `FIRESTORE_EMULATOR_HOST` and `STORAGE_EMULATOR_HOST` in `.env.local` point the Admin SDK to local emulators. Cloud Vision API has no emulator — requires real GCP credentials locally.
+Environment variables `FIRESTORE_EMULATOR_HOST` and `STORAGE_EMULATOR_HOST` in `.env.local` point the Admin SDK to local emulators. Cloud Vision API has no emulator — requires real GCP credentials locally. Gemini API requires `GEMINI_API_KEY` in `.env.local`.
 
 ## Versioning & Implementation Process
 

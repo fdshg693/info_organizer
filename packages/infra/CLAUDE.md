@@ -18,24 +18,24 @@ terraform output        # Show deployed resource URLs/names
 
 Defined in `variables.tf`. Supplied via `terraform.tfvars` (git-ignored; see `terraform.tfvars.example`).
 
-| Variable     | Default            | Description                     |
-| ------------ | ------------------ | ------------------------------- |
-| `project_id` | (required)         | GCP project ID                  |
-| `region`     | `asia-northeast1`  | GCP region for all resources    |
-| `app_name`   | `info-organizer`   | Prefix used in resource naming  |
+| Variable     | Default           | Description                    |
+| ------------ | ----------------- | ------------------------------ |
+| `project_id` | (required)        | GCP project ID                 |
+| `region`     | `asia-northeast1` | GCP region for all resources   |
+| `app_name`   | `info-organizer`  | Prefix used in resource naming |
 
 ## Resource Map
 
-| File                    | Resource Type                | Key Details                                                        |
-| ----------------------- | ---------------------------- | ------------------------------------------------------------------ |
-| `main.tf`               | Provider config + API enable | Enables 6 GCP APIs via `for_each`; `disable_on_destroy = false`    |
-| `firestore.tf`          | Firestore database           | Native mode, `(default)` database, uses `google-beta` provider     |
-| `storage.tf`            | Cloud Storage bucket         | Uniform ACL; 365-day lifecycle → Nearline; CORS for signed URLs    |
-| `cloud_run.tf`          | Cloud Run v2 service + IAM   | Scale 0–2, 1 CPU / 512Mi, port 3000; public access (`allUsers`)   |
-| `artifact_registry.tf`  | Artifact Registry repo       | Docker format, stores container images                             |
-| `secret_manager.tf`     | Secret Manager secret        | Vision API key shell; actual value set manually via `gcloud`       |
-| `iam.tf`                | Service account + IAM roles  | Least-privilege SA for Cloud Run (see below)                       |
-| `outputs.tf`            | Terraform outputs            | `cloud_run_url`, `storage_bucket_name`, `artifact_registry_repo`, `service_account_email` |
+| File                   | Resource Type                | Key Details                                                                               |
+| ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------- |
+| `main.tf`              | Provider config + API enable | Enables 6 GCP APIs via `for_each`; `disable_on_destroy = false`                           |
+| `firestore.tf`         | Firestore database           | Native mode, `(default)` database, uses `google-beta` provider                            |
+| `storage.tf`           | Cloud Storage bucket         | Uniform ACL; 365-day lifecycle → Nearline; CORS for signed URLs                           |
+| `cloud_run.tf`         | Cloud Run v2 service + IAM   | Scale 0–2, 1 CPU / 512Mi, port 3000; public access (`allUsers`)                           |
+| `artifact_registry.tf` | Artifact Registry repo       | Docker format, stores container images                                                    |
+| `secret_manager.tf`    | Secret Manager secret        | Vision API key shell; actual value set manually via `gcloud`                              |
+| `iam.tf`               | Service account + IAM roles  | Least-privilege SA for Cloud Run (see below)                                              |
+| `outputs.tf`           | Terraform outputs            | `cloud_run_url`, `storage_bucket_name`, `artifact_registry_repo`, `service_account_email` |
 
 ## Key Patterns
 
